@@ -180,7 +180,7 @@
     decrypt_bad_backup: 'None of the saves in this download could be read, even after asking GarlicSaves and Save Garage’s backup service to decrypt them. The saves on your PS5 are fine. In the game, make a manual save, close the game fully, then download again.',
     // every story save in the download is a good copy of a slot the game hasn't saved in yet, such as a new Autosave (1.53.0, #157)
     story_slots_empty: 'The story saves in this download are empty: GTA VI hasn’t saved anything in them yet. Nothing is wrong with your PS5 or Save Garage. In the game, make a manual save, close the game fully, then download again. If you play on another PS5 account, choose that account when you download.',
-    decrypt_failed: 'GarlicSaves couldn’t decrypt any of the saves in this download. The saves on your PS5 are fine. Wait a few minutes, then download again.',
+    decrypt_failed: 'Save Garage couldn’t read any of the saves in this download with the key file. The saves on your PS5 are fine. Check the key file on the Connect step, then download again.',
     pair_failed: 'Pairing failed or timed out. Start pairing again.',
     save_layout_changed: 'The save layout is different from what this editor knows. Download again. If it still fails, the editor needs an update.',
     save_verify_failed: 'A value in the save didn’t match what was expected. Download again and redo the edit.',
@@ -452,6 +452,10 @@
     no_session: 'No save downloaded yet.',
     nothing_to_upload: 'There are no saved edits to send.',
     console_not_found: 'No PS5 answered at that address. Check the IP address and that the PS5 is on.',
+    garlicmgr_unreachable: 'The PS5 didn’t answer. Check that Garlic SaveMgr is running on it and that the PS5 is on its home screen.',
+    garlicmgr_not_running: 'Something answered at that address, but it isn’t Garlic SaveMgr. Check the address and its port (8082).',
+    garlicmgr_refused: 'Garlic SaveMgr refused the request. Its own words are under Show details.',
+    garlicmgr_bad_download: 'Garlic SaveMgr sent something that isn’t a save folder. Try again, and check that the console is running the latest Garlic SaveMgr.',
     no_update: 'There’s no update ready to install.',
     not_installable: 'This copy of Save Garage can’t install updates itself. Download the new version from the release page.',
     request_failed: 'Save Garage didn’t answer. Check that it is still running.'};
@@ -514,6 +518,15 @@
     console_not_found: {title: 'Your PS5 didn’t answer', why: 'Save Garage looked for your PS5, but nothing answered.',
       steps: ['Turn on your PS5 and go to its home screen.', PB_NETWORK, ['Find my PS5 again.', 'Or type the PS5’s IP address. On the PS5: Settings, then Network, then Connection Status.']],
       fix: {act: 'discover', label: 'Find my PS5 again'}},
+    garlicmgr_unreachable: {tone: 'warn', title: 'The PS5 didn’t answer', why: 'Garlic SaveMgr on the PS5 didn’t answer.',
+      steps: ['Check that Garlic SaveMgr is running on the PS5, and that the PS5 is on its home screen.', 'Check that the PS5 and this computer are on the same home network.', 'Try again, or type the address Garlic SaveMgr shows on the Connect step.'],
+      fix: {retry: true}},
+    garlicmgr_not_running: {tone: 'warn', title: 'That address isn’t Garlic SaveMgr', why: 'Something answered at the address, but it doesn’t answer as Garlic SaveMgr.',
+      steps: ['Use the whole address Garlic SaveMgr shows, including the port (8082).', 'If the PS5’s address changed, type the new one on the Connect step.'], fix: {go: {view: 'connect'}, label: 'Go to Connect'}},
+    garlicmgr_refused: {tone: 'warn', title: 'Garlic SaveMgr turned the request down', why: 'The console’s save manager answered with an error. Its own words are under Show details.',
+      steps: ['Close GTA VI on the PS5 and go to its home screen.', 'Try again.', PB_SUPPORT], fix: {retry: true}},
+    garlicmgr_bad_download: {tone: 'warn', title: 'That wasn’t a save folder', why: ERR.garlicmgr_bad_download,
+      steps: ['Try again.', 'If it keeps happening, check that Garlic SaveMgr is up to date on the PS5.'], fix: {retry: true}},
     no_console: {tone: 'warn', title: 'Choose your PS5 first', why: 'No PS5 is chosen yet, so there is nothing to talk to.', steps: ['Go to Connect and choose your PS5.'], fix: {go: {view: 'connect'}, label: 'Go to Connect'}},
     port_in_use: {title: 'Another program is using the PS5 connection', why: 'Another save tool, or a second copy of Save Garage, is already open. Only one can talk to the PS5 at a time.',
       steps: ['Close other save tools, and any other Save Garage window.', 'Try again.'], fix: {retry: true}},
@@ -576,7 +589,8 @@
     download_failed: {title: 'The download didn’t finish', why: 'The PS5 stopped sending your saves.', steps: [PB_HOME, 'Download again.', PB_SUPPORT], fix: {retry: true}, help: ['download']},
     download_no_files: {tone: 'warn', title: 'The PS5 sent no save files', why: 'The PS5 listed a GTA VI save, but sent none of its files.', steps: ['Start GTA VI, save once, then quit to the home screen.', 'Download again.'], fix: {retry: true}},
     decrypt_bad: {title: 'Your saves couldn’t be unlocked this time', why: 'GarlicSaves sent back copies that can’t be read. The saves on your PS5 are fine.', steps: PB_WAIT_TRY, fix: {retry: true}, help: ['download', 'unreadable']},
-    decrypt_failed: {title: 'Your saves couldn’t be unlocked this time', why: 'GarlicSaves couldn’t unlock any save in this download. The saves on your PS5 are fine.', steps: PB_WAIT_TRY, fix: {retry: true}, help: ['download', 'unreadable']},
+    decrypt_failed: {title: 'Your saves couldn’t be read this time', why: 'Save Garage couldn’t decode any save in this download with the key file. The saves on your PS5 are fine.',
+      steps: ['Check the key file on the Connect step.', 'Download again.', 'If it still fails, this editor may need an update.'], fix: {retry: true}, help: ['download', 'unreadable']},
     incomplete_backup: {tone: 'warn', title: 'The copy on this computer doesn’t match', why: ERR.incomplete_backup, steps: ['Leave the saves on your PS5 as they are.', 'Download them again.'], fix: {go: {view: 'download'}, label: 'Go to Download'}},
     bad_request: {tone: 'warn', title: 'That choice isn’t there any more', why: ERR.bad_request, steps: ['Start the download again.'], fix: {go: {view: 'download'}, label: 'Go to Download'}},
     no_session: {tone: 'warn', title: 'No save downloaded yet', why: 'There is no save to work on yet.', steps: ['Download a save from your PS5, or open one on this computer.'], fix: {go: {view: 'download'}, label: 'Go to Download'}},
@@ -14596,26 +14610,19 @@
         + `<div class="row"><button class="btn small" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support Save Garage</button></div>`
         + para('Tipping is up to you, and every feature stays free. Reporting a problem or telling a friend about Save Garage helps too.')]]]];
 
-  // Usage view (owner tool, not linked anywhere): open #usage in the address bar. Shows how the decryption service is
-  // answering and, when a personal worker is set, how often it has stepped in. Reads state only; no controls.
+  // Usage view (owner tool, not linked anywhere): open #usage in the address bar. Shows the console in use and whether
+  // Garlic SaveMgr answers. Reads state only; no controls.
   function viewUsage() {
     const st = S.state || {};
-    const gh = st.garlicHealth, fo = st.failover;
-    const GSTATE = {ok: 'answering normally', slow: 'slow', busy: 'busy / overloaded', limited: 'rate-limiting this sign-in'};
-    const gline = !gh ? 'No recent activity yet.'
-      : gh.state === 'limited' ? `Rate-limiting this sign-in${gh.minutes ? ` for about ${gh.minutes} min` : ''}.`
-      : `${GSTATE[gh.state] || gh.state}${gh.seconds != null ? ` — last ${gh.kind === 'keys' ? 'keys' : 'job'} took ${gh.seconds}s` : ''}.`;
-    const foBlock = !fo ? `<p class="detail">No personal worker is set on this install, so the decryption service does everything.</p>`
-      : `<div class="panel"><h2 class="h3">Your worker</h2>
-          <dl class="kv"><dt>Worker</dt><dd data-no-i18n>${esc(fo.host || 'set')}</dd>
-            <dt>Keys it has served</dt><dd>${nf.format(fo.localKeys || 0)}</dd>
-            <dt>Decryption service now</dt><dd>${esc(gline)}</dd></dl>
-          <p class="detail">Your worker answers key requests only when the decryption service is rate-limiting, busy or too slow. Everything else still goes to the service.</p></div>`;
-    return `<section class="title-card"><span class="chip">Usage</span><h1>Service and failover</h1>
-        <p>How the decryption service is answering this computer right now. Timings only — nothing about a save or an account.</p></section>
+    const c = st.console;
+    const line = !c ? 'No PS5 chosen yet.'
+      : st.consoleStatus === 'ready' ? 'Garlic SaveMgr answers at ' + c.url + '.'
+      : 'The PS5 at ' + c.url + ' isn’t answering.';
+    return `<section class="title-card"><span class="chip">Usage</span><h1>The PS5 connection</h1>
+        <p>How Save Garage reaches the console right now. Nothing about a save or an account.</p></section>
       <div class="stack">
-        <div class="panel"><h2 class="h3">Decryption service</h2><p data-no-i18n>${esc(gline)}</p></div>
-        ${foBlock}
+        <div class="panel"><h2 class="h3">Garlic SaveMgr</h2><p data-no-i18n>${esc(line)}</p>
+          ${c && c.name ? `<dl class="kv"><dt>Console</dt><dd data-no-i18n>${esc(c.name)}</dd><dt>Address</dt><dd data-no-i18n>${esc(c.url)}</dd></dl>` : ''}</div>
         <div class="row"><button class="btn" data-act="go" data-view="connect">Back</button></div>
       </div>`;
   }
