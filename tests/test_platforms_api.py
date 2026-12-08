@@ -299,7 +299,7 @@ class PlatformApi(unittest.TestCase):
         d = sess / 'dec' / 'sdimg_SAVEDATASARC0003'
         d.mkdir(parents=True)
         (d / 'SARC0003').write_bytes(self.jsav)
-        (d / 'chives.dat').write_bytes(chives(self.ps5))
+        (d / 'save.container').write_bytes(self.ps5)
         slot = app.read_slot('sdimg_SAVEDATASARC0003', d, standalone=True)
         app.STATE.update(session=str(sess), slots=[slot], localEdit=False)
         code, out = self.call('POST', '/api/platform/export', {'file': slot['file'], 'target': 'victory', 'mode': 'alone'})

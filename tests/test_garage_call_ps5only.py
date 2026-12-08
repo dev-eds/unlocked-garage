@@ -22,26 +22,25 @@ const js = require('node:fs').readFileSync(process.argv[1], 'utf8');
 const take = (a, b) => js.slice(js.indexOf(a), js.indexOf(b));
 const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const T = x => x;
-let platform = 'ps5';                                   // the Xbox flow (xboxUI) or the open save's platform.source
+// the open save's platform.source (the Xbox cloud flow is gone: an Xbox save is a file now)
 const S = {drafts: {}, garage: {}, state: null};
-const xboxUI = () => platform === 'xbox-cloud';
 const otherPlatform = p => !!p && p !== 'ps5';
 const models = [{model: 'c1e908d2', label: 'Banshee', slotCar: true}, {model: 'b39b0ae6', label: 'P-996 LAZER', callable: true}];
 const X = {models, byId: new Map(models.map(m => [m.model, m])), standouts: new Map()};
 eval(take('  const gaCallOk', '  // the cars picked to add') + `
   const lazer = {uid: 3, model: 'b39b0ae6', slotModel: 'c1e908d2'};
   const note = esc(GA_CALL_PS5_ONLY);
-  const on = (src, xbox) => { platform = xbox ? 'xbox-cloud' : 'ps5'; S.state = src === undefined ? null : {platform: src ? {source: src} : null}; };
+  const on = src => { S.state = src === undefined ? null : {platform: src ? {source: src} : null}; };
   // a PS5 save, a save opened before the platform is known, a PS5 file: no note
-  for (const [src, xbox] of [['ps5', false], [undefined, false], [null, false]]) {
-    on(src, xbox);
+  for (const src of ['ps5', undefined, null]) {
+    on(src);
     assert.ok(!gaNotPs5(), String(src));
     assert.ok(!gaCallNotes(X, lazer).includes(note) && !gaStandoutNotes(X, lazer).includes(note));
     assert.equal(gaCallPs5Only(), '');
   }
-  // the Xbox cloud flow, an Xbox file, VIctory and Whiplash: the note, first, as a warning
-  for (const [src, xbox] of [[null, true], ['xbox', false], ['victory', false], ['whiplash', false]]) {
-    on(src, xbox);
+  // an Xbox file, VIctory and Whiplash: the note, first, as a warning
+  for (const src of ['xbox', 'victory', 'whiplash']) {
+    on(src);
     assert.ok(gaNotPs5(), String(src));
     const n = gaCallNotes(X, lazer), s = gaStandoutNotes(X, lazer);
     assert.ok(n.startsWith('<p class="note warn ga-call-note ga-call-ps5">' + note + '</p>'), n);

@@ -30,20 +30,13 @@
 Save Garage is a free, open-source editor for **GTA VI story-mode saves**: money, ammo, consumables and guns, stats,
 levels, the 100% checklist and more.
 
-- **PS5:** no jailbreak, and nothing is installed on the console. Your PS5 sends the save to your computer through its
-  own Data Transfer feature, you edit it in Save Garage, and the PS5 takes it back the same way.
-- **Xbox Series, back to the Xbox (Windows, experimental, new in 1.50.0):** saving back to an Xbox now works. Save
-  Garage downloads your GTA VI cloud save from your Xbox account, you edit it, and Save Garage sends the edited save back
-  to Xbox cloud storage, which syncs it to the console. Tested on Xbox by players, not by us: LotteWS on an Xbox
-  Series X ([#120](https://github.com/NotHGM/save-garage/pull/120)); NeoK182 edited his money and re-offered the 1010 x
-  Grotti Collab with 1.50.0 on Windows x64, and both worked; jays8043's 1010 x Grotti Collab event worked through the
-  send-back; and other players report that it works. You sign in through the Xbox app on your PC with
-  the account you play GTA VI on, and tick that you understand it is experimental and have a copy of your save. See
-  [Xbox cloud saves on Windows](#xbox-cloud-saves-on-windows-experimental).
-- **Xbox Series, VIctory and Whiplash (experimental):** Save Garage also opens and edits story saves from these, and can
-  write them back for VIctory and Whiplash or move them to a PS5. Only an unedited Xbox Autosave has been tested on a
-  PS5 so far, so the app marks the rest "Experimental, not tested yet". On macOS and Linux an Xbox save goes one way:
-  sending it back to an Xbox needs Windows. See [Other platforms](#other-platforms-experimental).
+- **PS5, through Garlic SaveMgr:** no jailbreak needed for the save itself. Save Garage downloads your GTA VI
+  saves from [Garlic SaveMgr](https://github.com/earthonion/garlic-savemgr), the save manager you run on the console,
+  edits them here, and writes them back through it. Nothing is installed on the PS5 by Save Garage.
+- **Xbox Series, VIctory and Whiplash (experimental):** Save Garage opens and edits story saves from these, and writes
+  them back as files in their own format. An Xbox save stays a file on this computer: Save Garage has no Xbox cloud
+  connection, so you put the files on the console with the tool you use to copy saves. See
+  [Other platforms](#other-platforms-experimental).
 
 Run it on your own Windows, macOS or Linux computer in one of two ways: **in your web browser** (the web-based
 downloads, for all three) or as a **desktop app** in its own window (an installer for Windows 10 and 11, and a .dmg for
@@ -151,7 +144,7 @@ the compendium, and unlocked every outfit for both characters. Click any shot to
   [Vehicles](#vehicles) · [Other platforms](#other-platforms-experimental) · [Before you start](#before-you-start) ·
   [How to use it](#how-to-use-it)
 - **Privacy and updates:** [What leaves your computer](#what-leaves-your-computer) ·
-  [Signing in to GarlicSaves](#signing-in-to-garlicsaves) · [Updates](#updates)
+  [The PS5 connection: Garlic SaveMgr](#the-ps5-connection-garlic-savemgr) · [Updates](#updates)
 - **Help:** [Good to know](#good-to-know) · [Troubleshooting](#troubleshooting) · [Linux notes](#linux-notes) ·
   [Run from source](#run-from-source)
 - **Project:** [Related](#related) · [Community](#community) · [Support, contributing and citing](#support-contributing-and-citing) ·
@@ -382,11 +375,10 @@ tracker, and
 ## Other platforms (experimental)
 
 Save Garage also opens GTA VI story saves from an **Xbox Series**, **VIctory** and **Whiplash**, edits them in every
-section above, and writes them back for their own platform or converts them for another. On Windows, an Xbox save
-goes back to the Xbox: see **Back to an Xbox** below (experimental, tested on Xbox by players, not by us). The rest
-hasn't been tested on those platforms yet, so the app marks it "Experimental, not tested yet". On a PS5, an unedited Xbox Autosave has been
-loaded on two jailbroken consoles through Garlic Manager (thanks to bacedgod); a manual save, an edited save and Data
-Transfer haven't been tested yet.
+section above, and writes them back as files in their own format. The rest hasn't been tested on those platforms yet, so
+the app marks it "Experimental, not tested yet". An Xbox save goes one way here: Save Garage reads and writes the
+Xbox format, but has no Xbox cloud connection, so the edited files go back to the console with the tool you use to copy
+saves.
 
 - **Open a save file** (on the Connect, Download and Edit steps, under "Open a save on this computer") takes a decrypted
   PS5 save, an Xbox cloud save download (its folder), an Xbox "Save Game Data" file, a VIctory save or the zip that
@@ -402,92 +394,15 @@ Transfer haven't been tested yet.
   VIctory's Saves folder, then F1, then IMPORT SAVE); for Whiplash, your backup with the save in it, to put in place of
   the `7952987A` folder with the game closed (Whiplash has no published import; a build with F1, then IMPORT SAVE, takes
   the VIctory zip); or just the slot's folder, for either. For an Xbox, the edited Save Game Data and Save Game Header
-  files, for PC builds; to put an edited save back on the console itself, use **Back to an Xbox** below. In the Mac
+  files, for PC builds, or for a tool that copies saves onto the console. In the Mac
   desktop app up to 1.53.1 these downloads do nothing: see [Troubleshooting](#troubleshooting) for the way round it.
-- **Back to an Xbox (Windows, experimental, tested by players):** saving back to an Xbox works on Windows. Tested on
-  Xbox by players, not by us: LotteWS on an Xbox Series X ([#120](https://github.com/NotHGM/save-garage/pull/120)),
-  NeoK182, jays8043, Bruh Momentum, иииии on an Xbox Series X, mezy on an Xbox Series S and others (see below). On Windows: on the **Connect** step,
-  choose **Xbox Series X|S**; sign in through the Xbox app on this PC with the account you play GTA VI on, tick the
-  experimental acknowledgement and click **Check Xbox account**, then **Use this account**; **Download saves**; edit
-  the save; then **Send to Xbox**. Save Garage sends the edited save to Xbox cloud storage, and the Xbox syncs it.
-  The full steps and what it touches are in
-  [Xbox cloud saves on Windows](#xbox-cloud-saves-on-windows-experimental) below.
-- **From an Xbox to a PS5:** on the Xbox, play and go back to the Home screen so the save reaches the cloud; download
-  your own cloud save on a computer with a read-only tool such as
-  [xbox-cloud-save-downloader](https://github.com/ardax12/xbox-cloud-save-downloader) (you sign in on Microsoft's own
-  page; Save Garage never sees your Microsoft account and doesn't include or run the tool); open its folder here; then
-  click Prepare to send to the PS5, open a download of your PS5, choose the save it replaces and send it back as usual.
-  The same goes for a save from VIctory or Whiplash. Put the originals back undoes it.
-- **From an Xbox to a jailbroken PS5 with Garlic Manager:** open the Xbox save here, choose PS5, then **Jailbroken PS5 with
-  Garlic Manager** and **Download for Garlic Manager**. With GTA VI closed, and a copy of the PS5 save kept, open the save it
-  replaces in Garlic Manager (`sdimg_sce_sdmemory` for the Autosave, `sdimg_SAVEDATASARC0000` and up for manual saves),
-  replace `memory.dat` or the `SARC` file in it with the download, under the same name, and unmount. Don't use **Export the
-  file** for this: it gives the decrypted save, without the container the game reads.
-
-### Xbox cloud saves on Windows (experimental)
-
-From 1.50.0, on Windows, Save Garage can download GTA VI's cloud saves from your Xbox account and send edited ones
-back, thanks to [LotteWS](https://github.com/LotteWS) ([#120](https://github.com/NotHGM/save-garage/pull/120)).
-**Experimental, tested on Xbox by players, not tested by us:** LotteWS on an Xbox Series X; NeoK182 (1.50.0, Windows
-x64), whose money edits and 1010 x Grotti Collab re-offer worked on his Xbox; jays8043, whose 1010 x Grotti Collab
-event worked through the send-back; Bruh Momentum (1.50.0), whose 1010 murals, outfits, a police car's plate and the
-police Tempesta's lights worked; иииии on an Xbox Series X (1.50.0); mezy on an Xbox Series S (1.51.0), whose added
-cars came; and other players who report that it works. It is still Windows only, and
-Microsoft may stop it working at any time (see below). On the Connect step, choose
-**Xbox Series X|S** (the choice is only there on Windows; Save Garage remembers it, and **Choose your console** changes
-it).
-
-1. Sign in to the Xbox app on this PC with the account you play GTA VI on. On the Xbox, save, close GTA VI and wait
-   for it to sync.
-2. Read Before you start, tick "I understand this is experimental, and I have a copy of my save", then click
-   **Check Xbox account** and **Use this account**.
-3. **Download saves** keeps a complete copy of GTA VI's cloud saves in the data folder (`xbox-cloud/downloads/<date>`),
-   untouched, with an editable copy next to it. **Save timestamped backup** copies it to a folder you choose.
-4. Edit the saves, then **Send to Xbox**. Save Garage checks that the cloud saves haven't changed since your download,
-   downloads a fresh backup of them (`xbox-cloud/transfers/`), replaces only the saves you edited, and reads them back
-   to check them. **Restore backup** puts back the saves from before the send (until you close Save Garage; the backup
-   stays in the data folder).
-5. Sending makes Microsoft close GTA VI if it is running on the Xbox, and you lose anything unsaved: save and close it
-   first.
-
-How it works: it uses the Xbox app's own sign-in on this PC. A PowerShell script (`engine/xbox_cloud/windows`) runs
-inside the Xbox app's package, as you and never as administrator, signs each request there and sends it; no password,
-token or cookie reaches Save Garage or is written to disk, and the script installs and downloads nothing. It reads only
-your gamertag and your game history (to find GTA VI), and reads or writes only GTA VI's own cloud storage (title
-`7952987A`). Microsoft doesn't offer this to other apps, so it may stop working at any time, and Microsoft doesn't
-support replacing cloud saves this way: use it at your own risk, with a copy of your save.
-It isn't tested on Windows on ARM (an ARM laptop): the script loads the Xbox app's sign-in into the PC's own
-PowerShell, and if that doesn't start there, Save Garage says so. When a step fails, **Show details** under the message
-lists what happened.
-
-LotteWS's tests on the Xbox: the BuckMe balance, Strength level 5, and Focus and Cardio level 4 worked; **9,999 sticky
-bombs and storing a police vehicle didn't**. Restoring a backup and editing an earlier download again weren't tested.
-
-### Jailbroken PS5, or no Data Transfer (experimental)
-
-If your PS5 can't pair or use Data Transfer (a jailbroken console, for example), Save Garage can edit a save you copy
-off the console yourself over FTP. It still needs your GarlicSaves sign-in, which decrypts the save and encrypts it again
-for the same PS5 user. Nothing is sent to the PS5 by Save Garage. Not tested in game through the app yet, so the app
-marks it "Experimental, not tested on a PS5 yet".
-
-1. With FTP, copy the save off the PS5, from `/user/home/<user>/savedata_prospero/<TITLE>/`: `sdimg_SAVEDATASARC0000` to
-   `sdimg_SAVEDATASARC0014` are the manual saves, `sdimg_sce_sdmemory` is the Autosave. Keep the file's name.
-2. In Save Garage, under "Open a save on this computer", click **Choose the encrypted file** (or choose the folder, or a
-   zip of it) under "Jailbroken PS5 or no Data Transfer? Open an encrypted save". Edit the save and click Save edits.
-3. Click **Encrypt the save**, then **Download the encrypted file**. It has the same name and size as the original and
-   is signed for the account in the save's own param.sfo (all zeros for a PS5 user never signed in to PSN, which is
-   usual on a jailbroken PS5 and right for it); you can type another account ID if you want.
-4. Close GTA VI, then copy the file back over the original with FTP, under the same name. Keep a copy of the original.
-5. Load it from Load Game, or with Continue for the Autosave: the edited save gets the current time, so it counts as
-   the newest.
 
 ## Before you start
 
-- A PS5 with GTA VI (PPSA01547, PPSA38500 or PPSA29660). Tested on system software 14.23. On 14.40.00.05 downloading works, but send-back doesn't finish on some consoles yet ([#126](https://github.com/NotHGM/save-garage/issues/126)).
+- A PS5 with GTA VI (PPSA01547, PPSA38500 or PPSA29660), with **Garlic SaveMgr** running on it.
 - A Windows 10 or 11 PC, a Mac, or a Linux computer on the **same home network** as the PS5.
-- An internet connection: decrypting and re-encrypting the save runs on the [GarlicSaves](https://garlicsaves.com) service.
-- A GarlicSaves account. From version 1.30.0 Save Garage asks you to sign in to GarlicSaves once on each computer (see
-  [Signing in to GarlicSaves](#signing-in-to-garlicsaves)).
+- The key file, which unlocks the game's saves: Save Garage downloads it from GitHub only when you ask (see
+  [Other platforms](#other-platforms-experimental)).
 
 ## How to use it
 
@@ -512,28 +427,16 @@ The same steps with pictures, and a fix for every error message, are in the
    - **Mac desktop app:** open `SaveGarage-…-macos.dmg` and drag Save Garage into your Applications folder. It is
      notarised by Apple, so the first time macOS only asks whether to open it, and it brings its own Python. Allow
      access to devices on your local network when asked.
-2. **Connect.** Click Find my PS5, or type its IP address.
-3. **Sign in to GarlicSaves (once per computer).** Click Sign in to GarlicSaves. Save Garage shows a code; click Open
-   GarlicSaves (or open the address it shows on your phone), sign in to your GarlicSaves account there and enter the
-   code. Save Garage carries on by itself once you have approved it.
-4. **Pair (once per console).** Click Start pairing, then on the PS5 go to Settings, then System, then System
-   Software, then Data Transfer, and pick **Save Garage Pairing**. The PS5 says it can't transfer data. That's
-   expected: pairing has already happened.
-5. **Download.** In GTA VI, save your game and go back to the PS5 home screen. Click Download save. When the app
-   asks, hold the PS5 power button for about one second, then let go (it beeps after you let go; holding it longer
-   turns the PS5 off). The console restarts into transfer mode, and again when the download is done. If more than one
-   account on the PS5 has a GTA VI save, the app asks which account's save to edit; pick one straight away, while the
-   PS5 waits in transfer mode.
-6. **Edit.** Pick a save (the autosave is what Continue loads), change what you want and click Save edits.
+2. **Connect.** Click Find my PS5: Save Garage looks for Garlic SaveMgr on your network. If it isn't found, type
+   the address Garlic SaveMgr shows (your PS5's IP address, on port 8082) and click Use this address.
+3. **Download.** In GTA VI, save your game and go back to the PS5 home screen. Click Download save. Save Garage asks
+   Garlic SaveMgr for each of your GTA VI saves; if more than one account on the PS5 has one, pick the account first.
+4. **Edit.** Pick a save (the autosave is what Continue loads), change what you want and click Save edits.
    Each save keeps its own values, and the game starts on the autosave. To have the same edits in other saves,
    click **Copy to other saves**, tick them and click Copy edits, then save them all in one go. Each edit goes
    to the same thing in each save, up to what that save allows.
-7. **Send back.** Delete the GTA VI save on the PS5 (it won't overwrite an existing one): Settings, then Saved
-   Data and Game/App Settings, then Saved Data (PS5), then Upload or Delete from Console Storage, then Delete.
-   Then click Send save to PS5 and on the PS5 open Data Transfer, pick **Save Garage** and choose Start Transfer.
-   **Don't press your PS5's power button.** When the PS5 asks you to press the power button on the other PS5, that's
-   Save Garage, and it does this by itself. Pressing your PS5's power button puts it in rest mode and stops the
-   transfer. Only the download (step 5) needs it.
+5. **Send back.** Close GTA VI on the PS5, then click Send saves to PS5. Save Garage mounts each edited save through
+   Garlic SaveMgr, writes the edited container and lets the console finalize it. Saves you didn't change stay as they are.
 
 <p align="center"><img src="assets/screens/connect.png" alt="Step 1, Connect: find your PS5 on the home network, and what you can change" width="49%">&nbsp;<img src="assets/screens/send-back.png" alt="Step 6, Send back: what is being sent and every save that goes back" width="49%"></p>
 
@@ -542,31 +445,9 @@ won't load, delete it on the PS5, click **Put the originals back** and send agai
 
 ## What leaves your computer
 
-Your save is encrypted with a key that never leaves the PS5, so Save Garage sends the encrypted save to the
-[GarlicSaves](https://garlicsaves.com) service to decrypt it, and the edited save to re-encrypt it for your account.
-That upload includes your PSN account ID, which is stored in the save. GarlicSaves runs the work on PS5 consoles of
-its own. Its consoles also work out the keys for each Data Transfer session. Every request to GarlicSaves carries the
-key of your GarlicSaves sign-in (below), so GarlicSaves knows which account it works for.
-
-**When GarlicSaves is down or slow.** Unless you have switched it off, the official Save Garage downloads can hand a
-decrypt, encrypt or re-sign to Save Garage's own backup service at savegarage.dev. From 1.51.0 that can happen sooner
-than before: when GarlicSaves can't do the step (busy, down, unreachable, or what it sent back isn't a save), at its
-first error rather than after several tries, and when GarlicSaves still hasn't started the job after about 15 seconds
-in its queue while the backup service says it is free (after a minute when the service can't say), or GarlicSaves says
-its queue is long. Before 1.51.0 that wait was three minutes. Only then does the save go over HTTPS to savegarage.dev,
-together with your PSN account ID when it is encrypted or re-signed (as it would go to GarlicSaves), to be processed by
-savegarage.dev's server and a PS5 the Save Garage maintainer runs. The service holds the save in memory only while it
-works on it, doesn't store it, and logs nothing about it or your account beyond a count of jobs. To decide, Save Garage
-may first ask savegarage.dev whether the service is free (at most every 10 seconds, and only once GarlicSaves is slow
-or failing); that request carries nothing of your save or your account. In these cases GarlicSaves keeps working on
-the same job: whichever finishes first is used, and only that one. The other is called off: GarlicSaves' job stays in
-its queue (it can't be called back) but its result is never downloaded. If the backup service is busy, Save Garage
-doesn't send it the save, and waits for GarlicSaves, for up to 20 minutes a job. After the backup did a job GarlicSaves
-was slow to start, the next steps in the following two minutes go to the backup service first, and to GarlicSaves too
-if the backup hasn't finished in 30 seconds. The job log, and the job's progress on the page, say which service is
-working on it and when the backup service is tried. You can switch it off on the Sign in step ("Use Save Garage's
-backup service if GarlicSaves is down or slow"); then nothing goes to it, not even the question whether it is free.
-A build from source, or a fork, never uses it.
+Your save is encrypted by the game. Save Garage decrypts and re-encrypts it **on your own computer**, using the key
+file (the same one the editor uses to read the game's values); nothing about your save leaves this computer. The only
+network traffic is to the PS5: Garlic SaveMgr, over your home network.
 
 Nothing else is uploaded. The editor runs only on your computer, and by default only your computer can open it.
 Originals and backups stay in `%LOCALAPPDATA%\SaveGarage` on Windows, `~/Library/Application Support/SaveGarage`
@@ -586,49 +467,20 @@ carries nothing about you, your PS5 or your saves.
 If you click Download the key file (for saves from other platforms), it downloads that one file from GitHub; that request
 carries nothing about you or your saves either.
 
-**Xbox cloud saves (Windows, experimental).** Only when you use them, Save Garage talks to Microsoft, signed in
-through the Xbox app on your PC (which gets that sign-in from Microsoft as it always does): `profile.xboxlive.com` for
-your gamertag, `titlehub.xboxlive.com` for your game history (to find GTA VI; other games in it are skipped and not
-kept), `titlestorage.xboxlive.com` for GTA VI's cloud saves (listed and downloaded, and replaced when you send), and,
-when you send, the `blob.core.windows.net` upload address Microsoft gives for each new file. Microsoft gets your Xbox
-sign-in (added by the Xbox app), your Xbox user ID (XUID) in those addresses, and the edited saves when you send.
-Nothing about your Xbox account goes anywhere else, and no password or token is kept. The downloads, backups and send
-records (which hold your XUID) stay in the data folder under `xbox-cloud`, and the gamertag and XUID are shown only
-to a page on this computer.
 
-## Signing in to GarlicSaves
+## The PS5 connection: Garlic SaveMgr
 
-**Why.** GarlicSaves now requires each app installation to be authorised with your own GarlicSaves account. Until
-version 1.29.1, every copy of Save Garage sent the worker key that GarlicTransfer used to have built in; GarlicSaves
-has revoked that key, so those versions can no longer download (1.29.1 says "GarlicSaves isn't accepting key
-requests"). From 1.30.0 Save Garage signs in the way GarlicTransfer 0.4.0 does, with GarlicSaves' device authorisation:
+Save Garage talks to **[Garlic SaveMgr](https://github.com/earthonion/garlic-savemgr)**, a save manager that runs on
+your PS5 and serves its saves over HTTP on port 8082. You install it on the console, as its README says; there is
+nothing else to install, no sign-in and no pairing.
 
-<p align="center"><img src="assets/screens/signin.png" alt="The Sign in step: the code to enter on GarlicSaves" width="88%"></p>
+1. Start Garlic SaveMgr on the PS5 and note the address it shows (`http://<your PS5's IP>:8082`).
+2. On the Connect step, click **Find my PS5**. Save Garage sweeps your networks for the service; if it can't find it,
+   type the address and click **Use this address**.
+3. The top of the page shows the console as connected while Garlic SaveMgr answers.
 
-1. On the Sign in step, click **Sign in to GarlicSaves**. Save Garage asks GarlicSaves for a code, as an
-   installation called "Save Garage" (nothing about your computer).
-2. Click **Open GarlicSaves**, or open the address shown on another device, sign in to your GarlicSaves account and
-   enter the code. The code works for up to 10 minutes; the page counts down.
-3. Save Garage checks every few seconds and carries on by itself once you have approved it. Cancel stops it.
-
-You do this once on each computer. Pairing, downloading, saving edits and sending saves back all go through
-GarlicSaves, so until you are signed in the page shows the Sign in step instead of starting them.
-
-**What is stored where.** GarlicSaves gives Save Garage on this computer a worker key of its own, with an installation
-ID and your GarlicSaves username. Save Garage keeps the three as `"garlicSaves"` in `config.json` in its data folder
-(see [What leaves your computer](#what-leaves-your-computer) for where that is), a file only you can read: mode 600 on
-macOS and Linux, and on Windows the data folder is your own. The key goes to GarlicSaves only, with each of its
-requests (it is handed to curl on its standard input, not on its command line). It never appears on the page, in Show
-details or in an error message; the page shows your GarlicSaves username, and only on your computer. Updates never
-touch `config.json`, so you stay signed in when Save Garage updates itself or puts an older version back. The
-`workerKey` setting of earlier versions is no longer used.
-
-**Signing out.** Go to the Sign in step and click **Sign out**. Save Garage forgets the key on this computer (it
-takes `"garlicSaves"` out of `config.json`); it doesn't tell GarlicSaves. To use Save Garage again, sign in again.
-
-**When GarlicSaves refuses the sign-in.** If GarlicSaves turns the key down (the sign-in was turned off or has
-expired), the download, edit or send stops with "GarlicSaves refused your sign-in", the top of the page says "GarlicSaves
-sign-in refused", and a **Sign in again** button gets you a new key.
+Save Garage remembers the console it used last in its data folder. The address is kept in `config.json` as
+`"garlicMgr"`; no account, key or password is stored.
 
 ## Updates
 
@@ -696,7 +548,7 @@ Save Garage from a git checkout, or from any folder that isn't laid out like a d
 never changes a file and only tells you a new version is out. It doesn't install, or put anything back, while another
 copy of Save Garage is running. What it did is logged in `update/update.log` in the data folder. An update or a
 rollback changes only the app's own folder and its working files in `update` in the data folder, never your saves,
-backups or GarlicSaves sign-in.
+backups.
 
 ## Good to know
 
@@ -775,7 +627,7 @@ backups or GarlicSaves sign-in.
   save). Regions are only ever added, and none the save already has is changed. Tested on our PS5: the whole map shows
   as explored.
 - **Skills, Lucia's criminal profile and the relationship are experimental.** No save the game wrote has more
-  than 60 in a skill; 99 is what GarlicSaves writes and reports working in the game. Skills and the special meter are
+  than 60 in a skill; 99 is what the save format allows and is reported working in the game. Skills and the special meter are
   only ever raised. The criminal profile is the game's temperament score (Professional, Hardened, Violent, Psycho,
   Irredeemable), and a higher score is better: in someasshole's PS5 tests +4 showed as Professional and -24.2 to -27 as
   Hardened, so the World tab offers those two (+4 and -25, where a new game starts Lucia). Where the other three begin
@@ -835,54 +687,23 @@ More answers, named after the exact messages the app shows, are in the
 
 | Problem | Fix |
 |---|---|
-| The PS5 doesn't list Save Garage Pairing | Check the PS5 and computer are on the same network, and that your firewall allows TCP 1004-1005 and UDP 1006 from the PS5. |
-| The PS5 says it can't find the other console (CE-112025-1) when pairing | The PS5 couldn't reach this computer. On Windows, set the network to **Private** and allow Python through the firewall on private networks. Check that your firewall allows TCP 1004-1005 and UDP 1006 from the PS5 (on Linux, see [Linux notes](#linux-notes)). Keep the PS5 and the computer on the same home network: no guest Wi-Fi, no VPN on the computer and no client isolation on the router. Open Data Transfer on the PS5 within 5 minutes of clicking **Start pairing**, because pairing waits only that long. |
-| Pairing or sending fails at once with a permission error | On Linux, ports below 1024 need permission. See [Linux notes](#linux-notes). |
-| Ports 1004 to 1006 are in use | Close any other save-transfer tool or second copy of Save Garage. |
-| The PS5 says there's nothing to transfer (CE-120064-3), or sending back says "The PS5 stopped before any file arrived" | A GTA VI save is still on the console. Delete it, then open Data Transfer again. The Japan-only PS5 Digital Edition 日本語専用 can also refuse a send-back for another reason: from 1.37.0, download once, even if no GTA VI save is found, then send back again. |
-| Sending back shows "This transfer needs IPv6 on the local network" | Some PS5 consoles on 14.23 fetch the save over IPv6, even when everything else uses IPv4. The page names the network adapter the computer uses for the PS5 and says how to turn IPv6 on for it (it's on by default on most computers). Leave the page open, turn it on, then search again on the PS5 and select Save Garage. Nothing needs to change on the router. |
-| Sending back fails with NW-102248-7, NW-102264-5 or NW-102254-4, or stops after "PS5 connected" | Update Save Garage first (1.31.0 fixed NW-102248-7 on some consoles). Then: turn off any VPN or proxy on the computer, including "TUN" or "system proxy" modes; keep the PS5 and the computer on the same home network, not guest Wi-Fi (a phone hotspot for both is a quick test); turn IPv6 on for the network adapter; set the Windows network to Private and allow Python, or add the rule in [docs/transfer-network.md](docs/transfer-network.md); and add an exception for Save Garage in any security suite. If it still fails, turn on **Send over IPv4** on the Send back step (Experimental, from 1.37.2): some PS5s ask to get the save over IPv6, which some home networks block, and this gives them the answer older versions gave. Show details then says which answer the PS5 got. Running Save Garage as administrator isn't needed. |
-| A download says some saves couldn't be read | GarlicSaves now and then sends back a damaged copy of one save. Save Garage asks for it again twice; if it's still damaged, that save is left out and stays on the PS5 as it is, and the others can be edited. Downloading again later usually reads it. |
+| Find my PS5 finds nothing | Check that **Garlic SaveMgr** is running on the PS5 and shows an address. The PS5 and this computer must be on the same home network: no guest Wi-Fi, no VPN on the computer, no client isolation on the router. If it still isn't found, type the address it shows, such as `http://192.168.1.50:8082`. |
+| The typed address isn't accepted | Use the whole address Garlic SaveMgr shows, including `http://` and the port (`8082`). A firewall on this computer must let it reach the PS5 on your home network. |
+| A download says some saves couldn't be read | The console's copy of one save may be damaged. Save Garage leaves that save out and the others can be edited; downloading again later usually reads it. |
+
 | The send-back finished but the edits aren't in the game | Most often the edited save was the Autosave: the game writes it over as soon as it saves again, so loading any other save first loses the edits. Start the game with **Continue** and load nothing else first, or better, save to a manual slot in the game, download again and edit that save, then load it from **Load Game**. From 1.52.0 an edited save is dated when you saved it, so the game lists it as the newest save. Turn off PS Plus auto-sync for GTA VI, which can put the older cloud copy back. |
-| Decryption service offline | Check your internet connection. GarlicSaves may also be down for a while. |
-| A download stops with "GarlicSaves' key service didn't answer in time" | The GarlicSaves consoles that work out the transfer keys were busy. Before the power prompt, Save Garage tries once more by itself; if that fails too, wait a minute and download again. Nothing is wrong with your PS5. Show details lists how long the key service took and why, for example no worker free or a worker that took too long. |
-| A download or saving edits stops with "GarlicSaves is getting too many requests right now" | GarlicSaves takes only so many requests a minute from each sign-in's key. Before the power prompt, Save Garage waits as long as GarlicSaves asks, about a minute (the page counts down), and tries once more by itself. Otherwise, or if that is limited too, wait a minute and try again. Nothing is wrong with your PS5 or Save Garage. |
-| A download, saving edits or sending to another account stops with "GarlicSaves' servers are down or overloaded right now" | GarlicSaves, or Cloudflare in front of it, answered with a server error (HTTP 5xx). Save Garage asks a few times before it stops. Wait a few minutes and try again. Nothing is wrong with your PS5 or Save Garage. |
-| Pairing, a download, saving edits or sending stops with "GarlicSaves refused your sign-in" | GarlicSaves turned down the key of your sign-in: the sign-in may have been turned off, or it may have expired. Click Sign in again and approve Save Garage on GarlicSaves once more, then try again. |
-| Signing in says the code expired | Click Sign in to GarlicSaves again for a new code, and enter it on GarlicSaves before the time shown runs out. |
-| Version 1.29.1 or older stops with "GarlicSaves isn't accepting key requests from Save Garage's shared key" | GarlicSaves revoked that key. Update to 1.30.0 or newer and sign in to GarlicSaves. |
-| A download stops with "The PS5 didn't answer" | Go back to the PS5 home screen, close any other save-transfer tool so Data Transfer is free, and try again. |
-| Sending back stops or the PS5 goes into rest mode after you pressed its power button | Don't press your PS5's power button when sending back. When the PS5 asks you to press the power button on the other PS5, that's Save Garage, and it does this by itself. Turn the PS5 on again, open Data Transfer and pick Save Garage again; if the page no longer waits for the PS5, click Send save to PS5 first. Only a download needs your PS5's power button. |
-| A download stops with "The power-button wait timed out" | Download again, and when the app asks, hold the PS5 power button for about one second within about 5 minutes, then let go. It beeps after you let go; holding it longer turns the PS5 off. |
+| The page can't reach the PS5 | Check that Garlic SaveMgr is running on the console and that both are on the same home network. |
+| A download stops with "The PS5 didn't answer" | Check that Garlic SaveMgr is still running on the PS5 and that the PS5 is on the home screen. Then click Download save again. |
+| The page says the PS5 isn't connected | Save Garage checks the address it remembers; if Garlic SaveMgr stopped, start it again, then click Find my PS5 or type its new address. |
+
 | The bottom of the page says "Update failed" | Nothing changed: Save Garage stays on the version you have. A download that didn't finish or failed a check is tried again at the next check (or click Check for updates); a version that didn't start isn't tried again. You can always download the new version yourself from [Releases](https://github.com/NotHGM/save-garage/releases/latest). `update/update.log` in the data folder says what happened. |
 | Mac desktop app: **Download the Xbox files**, **Export the file** or another download does nothing | Up to 1.53.1, the Mac app's window didn't hand downloads to macOS (the browser version and the Windows app are fine). The next version of the Mac app fixes it, saving each file straight to **Downloads**. Until then: click **Save edits**, choose **View**, then **Open in Browser** (Shift-Command-O), keep the app open, and click the download again in the browser, which saves it to **Downloads**. Save Garage also keeps the last 12 exports, the Xbox zip included, in `~/Library/Application Support/SaveGarage/platform/exports/`, one folder each: the file is called `file`, and `info.json` holds its real name (such as `SARC0001-xbox.zip`). **Help**, then **Open the Data Folder** in the app opens that folder. |
 | The Linux `SaveGarage` folder is gone after a power cut during an update | Rename `.SaveGarage.backup` (named after your folder), next to where it was, back to `SaveGarage`. |
 
 ## Linux notes
 
-With the Linux build, or when you run from source (below), Save Garage needs ports 1004 to 1006 for the PS5, and Linux
-keeps those for root. Allow them while you use Save Garage, and set it back afterwards:
-
-```sh
-sudo sysctl -w net.ipv4.ip_unprivileged_port_start=1004
-sudo sysctl -w net.ipv4.ip_unprivileged_port_start=1024
-```
-
-If a firewall is on, also let the PS5 reach those ports. With ufw:
-
-```sh
-sudo ufw allow 1004:1005/tcp
-sudo ufw allow 1006/udp
-```
-
-With firewalld (add `--permanent` to keep the rule after a restart, then run `sudo firewall-cmd --reload`):
-
-```sh
-sudo firewall-cmd --add-port=1004-1005/tcp --add-port=1006/udp
-```
-
-To use the editor from another device on your network, start it with your computer's address, for example
-`python3 engine/main.py --host 192.168.1.20`. Only devices on that /24 network are allowed in.
+With the Linux build, or when you run from source (below), nothing special is needed for the PS5: Save Garage only
+makes outgoing HTTP requests to Garlic SaveMgr, on port 8082. If a firewall is on, it must allow those connections.
 
 ## Run from source
 
@@ -896,8 +717,8 @@ python3 -m venv .venv
 
 Options: `--port N` (default 7283), `--host ADDRESS`, `--allow NETWORKS`, `--no-browser`.
 
-For development and tests only, the environment variable `SAVEGARAGE_DEV_WORKER_KEY` gives Save Garage a GarlicSaves
-worker key to use in place of the sign-in.
+`SAVEGARAGE_GARLICMGR` sets the console's address at startup (`http://<ip>:8082`), as typing it on the Connect step
+does.
 
 A git checkout never updates itself: it only shows at the bottom of the page when a new version is out.
 
@@ -945,7 +766,7 @@ Everyone's welcome — **[discord.gg/7EMQKtMX48](https://discord.gg/7EMQKtMX48)*
 | Project | By | Licence | What Save Garage uses |
 |---|---|---|---|
 | **[gta6-save-editor](https://github.com/CoreyLyu76/gta6-save-editor)** | [CoreyLyu76](https://github.com/CoreyLyu76) | GPL-3.0 | Save Garage started from it: the local service, the money editor and the GarlicSaves client. |
-| **[GarlicTransfer](https://github.com/earthonion/GarlicTransfer)** | [earthonion](https://github.com/earthonion) | GPL-3.0 | Save Garage uses its PS5 Data Transfer code and signs in to GarlicSaves the way it does. |
+| **[Garlic SaveMgr](https://github.com/earthonion/garlic-savemgr)** | [earthonion](https://github.com/earthonion) | GPL-3.0 | The save manager Save Garage talks to on the PS5, and the HTTP API it uses. Save Garage's PS5 Data Transfer code and signs in to GarlicSaves the way it does. |
 | **[GTA-VI-61-CheatCodes-Unlocker](https://github.com/Eizovoid/GTA-VI-61-CheatCodes-Unlocker)** | [EizoVoid](https://github.com/Eizovoid) | GPL-3.0 | Save Garage unlocks the 61 story cheats with its list of where the save keeps each one. |
 | **[gta6-ps5-to-victory](https://github.com/Noamb15/gta6-ps5-to-victory)** | [Noamb15](https://github.com/Noamb15) | MIT | Save Garage reads and writes the game's save container with code ported from it, for saves from an Xbox, VIctory and Whiplash. |
 

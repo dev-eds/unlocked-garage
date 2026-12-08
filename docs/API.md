@@ -22,12 +22,9 @@ The whole app state, polled about once a second by the UI.
 
 ```jsonc
 {
-  "console": {"host": "192.168.1.20", "name": "PS5", "hostId": "AABBCCDDEEFF", "firmware": "14230000", "sameSubnet": true} | null,
-  "paired": true,
-  "pairingStatus": "paired",                          // "paired", "previous" (saved for an older firmware), or "unpaired"
-  "rememberPairing": true,                            // false keeps pairings in a temp folder until exit (config.json)
-  "network": {"ok": true, "proxy": false} | null,     // set after POST /api/network
-  "reuseSummary": {"localGroup": true, "sourceDate": "20261128-120000", "decrypted": 1, "total": 2} | null,   // see Download reuse
+  "console": {"url": "http://192.168.1.20:8082", "host": "192.168.1.20", "name": "PS5"} | null,   // the Garlic SaveMgr in use
+  "consoleStatus": "ready",                           // "ready" when it answers, "offline", or "unconnected"
+  "consoleUrl": "http://192.168.1.20:8082",           // the console's address, or null
   "hasSession": true,                                 // a save has been downloaded
   "titleCopy": {"title": "PPSA01547", "region": "europe", "several": false} | null,   // the open download's GTA VI copy:
                                                       // region from the PS5's catalogue (americas, europe, japan, asia,
@@ -60,7 +57,7 @@ The whole app state, polled about once a second by the UI.
           "progress": {"files": 2, "total": 5} | null, "hint": null, "error": null, "wait": null, "log": [], "backup": [],
           "crypto": {}},
   "skipped": [{"file": "sdimg_SAVEDATASARC0003", "subtitle": "Mission name", "why": "damaged", "savedAt": "2026-11-23T16:50:01Z" | null}],   // story saves left out: "damaged", "decrypt", "layout" or "empty" (1.53.0)
-  "users": [{"id": "1447854d", "name": "Name"}],   // the users of the PS5 the session came from (its transfer data)
+  "users": [{"id": "1447854d", "name": "Name"}],   // the console's users, as Garlic SaveMgr lists them
   "fileCount": 11,                                    // saves of the downloaded account, all of which go back to the PS5
   "version": "1.55.0",
   "canQuit": false,                                   // true in the desktop builds
@@ -68,55 +65,15 @@ The whole app state, polled about once a second by the UI.
              "latest": "1.30.1", "error": null, "progress": null, "total": null, "checked": 1795651200, "installed": null,
              "notes": "https://github.com/NotHGM/save-garage/releases/tag/v1.30.1", "phase": null, "skip": null, "chosen": null,
              "action": "restart", "canRestart": true, "restarting": false},
-  "garlic": {"signedIn": true, "username": "name", "stored": true, "devKey": false, "refused": false,
-             "signin": {"status": "idle", "code": null, "link": null, "expiresIn": null, "error": null, "http": null}},
-  "garlicHealth": {"state": "busy", "kind": "keys", "seconds": 35, "minutes": 2} | {"state": "limited", "minutes": 58} | null,
-  "backupService": {"available": true, "on": true}
 }
 ```
 
-`backupService` is Save Garage's backup service for the save crypto (engine/relayworker.py, `RelayCrypto`). When
-GarlicSaves cannot finish a decrypt, encrypt or re-sign job because of a rate limit, a 5xx, no answer, or a job timeout,
-an official build can send the same job to savegarage.dev's relay (`POST /relay/crypt`). The relay runs it on the
-maintainer's worker console and answers with what GarlicSaves would
-have. The save goes with it (and, to encrypt or re-sign, the PSN account ID), over HTTPS; the relay keeps it in memory
-for the request only and stores nothing. `available` is `true` only in an official build (it carries the relay token)
-without a worker of the user's own in `config.json`; `on` is the user's setting (`config.json` `"backupService"`,
-on unless `false`; `/api/backup/settings`). It needs a GarlicSaves sign-in, and while `on` is `false` nothing goes to
-it. From 1.51.0 a job is a race of at most two tries (`garlic.FailoverGarlic`): GarlicSaves first, and the backup too
-(a hedge, asking the relay once) as soon as GarlicSaves answers a 5xx or nothing (GarlicSaves is asked again meanwhile),
-says the job is number 3 or later in its queue or 45 s or more from starting (when it gives those numbers; its worker
-API gave neither as of 1.51.0), or has kept it queued 15 seconds, still being sent after 45, or on a worker for 120,
-while the relay's `GET /relay/status` says it is idle. A relay that can't say (no such endpoint, no answer) gets the
-hedge after 60 seconds queued; one that says it is busy, has a queue, is down or off gets none. Whichever finishes first
-with a result that passes the app's check (a PFS image of whole 64 KiB blocks for an encrypt) is used, and only it:
-each try writes to a path of its own and only the winner's is moved into place; the other is called off (GarlicSaves'
-job is left in its queue, as there is no way to call it back, and its result is never downloaded; the relay request is
-cut) and what it wrote is removed. When GarlicSaves fails in a way that isn't about the save or the sign-in (a rate
-limit, 5xx, no answer, a 20-minute timeout, a result that isn't a save image, or the worker's CoW step), the backup does
-the job with its usual patience. So does a decrypted copy that isn't a readable save (1.52.0: no JSAV save file, or no
-`param.sfo`), which the backup is asked for at once instead of GarlicSaves again, and a copy that fails the re-sign
-check's decrypt; after a hedge that found it busy, it gets that one more try. A refusal (400, 401/403)
-ends the job without the backup. One backup request at a time goes out from one installation. If a hedge did the job
-while GarlicSaves still had it queued, the next jobs in the 120 seconds after go to the backup first, and to GarlicSaves
-too after 30 seconds or at once if the backup fails. A busy (503) or rate-limited (429) answer, or none, to a hedge holds
-hedges off for 300 seconds. `/api/cancel` stops both at once (`cancelled`). The job log says each time the backup is
-asked, whether it did the step, and when GarlicSaves finished first or goes on with the job instead. `job.backup` lists
-the operations it finished (`"decrypt"`, `"encrypt"`, or `"resign"`). `job.crypto` (1.51.0) has one entry per save job
-running, by the save's file name: `{"op", "service": "garlic" | "backup" | "both", "status": "sending" | "queued" |
-"running" | ..., "position", "eta", "elapsed"}`, `position` and `eta` (seconds) only when GarlicSaves gives them,
-`elapsed` the seconds since the job started. "Save edits to all saves" encrypts two saves at a time and imports them in
-order.
+`update` is the updater's state; see [Updates](#updates) below. The PS5 connection is described in
+[The PS5 connection: Garlic SaveMgr](#the-ps5-connection-garlic-savemgr).
 
-`garlicHealth` says how GarlicSaves has been answering lately, from Save Garage's own requests only (nothing is sent to
-find out): `state` is `ok`, `slow` (keys took 10 s or more, or a decrypt, encrypt or re-sign job waited a minute or more
-in GarlicSaves' queue) or `busy` (keys came too late or not at all, or a job waited 3 minutes or more, or was given up),
-for the worse of the newest set of keys and the newest job (`kind` `keys` or `job`), `seconds` long, `minutes` ago, within
-the last 15 minutes; `limited` while GarlicSaves is limiting this sign-in's requests, for about `minutes` more. `null` when
-there is nothing to say.
-
-`update` is the updater's state; see [Updates](#updates) below. `garlic` is the GarlicSaves sign-in; see
-[Signing in to GarlicSaves](#signing-in-to-garlicsaves).
+`console` is the Garlic SaveMgr in use (engine/garlicmgr.py): the console that answered a find, or the address typed on
+the Connect step. `consoleStatus` is `ready` while it answers. There is no sign-in, no pairing and no key of our own: the
+console does the crypto, and Save Garage keeps only the address, in `config.json` as `"garlicMgr"`.
 
 A save's `applied` (the edits saved) and `changes` (what they changed, which the Send step lists) are kept with the
 download when its edits are saved, in `mod/<file>.edits.json` and `mod/<file>.changes.json`, so a download picked up again
@@ -124,7 +81,7 @@ after a restart has both; putting the save's original back (`/api/restore`) remo
 
 `size` is the save's size in bytes, and `sizeLimit` the most the Autosave (`sdimg_sce_sdmemory`) may have after an edit:
 2,080,000 bytes. The Autosave goes back to the PS5 in a `chives.dat` with a fixed 2 MiB slot, and a re-pack without
-compression (as GarlicSaves has done for some manual saves, about 0.4% over the save) would not fit much past that, so
+compression (about 0.4% over the save) would not fit much past that, so
 `/api/patch` refuses any Autosave edit whose result is bigger, with `save_autosave_too_big`. Manual saves have no such
 slot, so `sizeLimit` is `null` for them.
 
@@ -847,16 +804,11 @@ World tab sets the levels in it).
 
 | Path | Body | What it does |
 |---|---|---|
-| `/api/network` | none | Checks that GarlicSaves is reachable |
-| `/api/discover` | none | Searches the network for PS5 consoles |
-| `/api/console` | `{"host": "192.168.1.20"}` | Selects a console |
-| `/api/console/last` | none | Selects the PS5 used last (`last_console.json`) when it answers, as `/api/console` does: `{"found": true, "state": …}`, else `{"found": false}` |
-| `/api/pair` | none | Starts pairing (once per console and firmware) |
-| `/api/pair/settings` | `{"remember": true \| false}` | Saves `rememberPairing` in `config.json` (default `true`; `false` stores pairings in a private temp folder deleted on exit) and returns the updated state |
-| `/api/backup/settings` | `{"on": true \| false}` | Lets Save Garage's backup service step in when GarlicSaves can't do a decrypt, encrypt or re-sign, or is slow to (`true`, the default; see `backupService` above), or keeps it out (`false`, saved as `"backupService": false` in `config.json`); returns `backupService` |
-| `/api/pair/forget` | none | Removes the saved pairing for the selected console and firmware and returns the updated state |
-| `/api/download` | optional `{"reuse": true}` | Downloads, backs up and decrypts the GTA VI saves (`reuse`: see [Download reuse](#download-reuse)) |
-| `/api/retry-decrypt` | none | Retries GarlicSaves decryption on the latest restorable download for the selected PS5 that still has undecrypted story saves (matching the account recorded in `download-entry.txt`), without reconnecting to the PS5. Refused with `no_pending_download` when none is waiting |
+| `/api/discover` | none | Sweeps this computer's networks for Garlic SaveMgr consoles (`garlicmgr.discover`), answering `{"consoles": [{"url", "host", "name", "gtaSaves"}]}` |
+| `/api/console` | `{"host": "http://192.168.1.20:8082"}` | Probes that address (`garlicmgr.probe`), makes it the console in use and returns the state. `host` may be the full URL or just the address; port 8082 is assumed |
+| `/api/console/last` | none | Selects the console used last (`last_console.json`) when it answers, as `/api/console` does: `{"found": true, "state": …}`, else `{"found": false}` |
+| `/api/console/forget` | none | Forgets the console in use (the console itself is untouched) and returns the state |
+| `/api/download` | none | Mounts each GTA VI save of the chosen account through Garlic SaveMgr, reads the mounted folder's zip, decodes the game's container with the key file and keeps the JSAV: the download. Saves the console can't show are left out as `skipped` |
 | `/api/choose-account` | `{"owner": "<account id>", "title": "<title id>"}` | Answers the download's question when the PS5 has more than one GTA VI save folder (several accounts, or one account with GTA VI from two store regions, issue #159): while the job's stage is `choose_account`, `job.accounts` lists one `{id, name, title, region, savedAt}` per account and title ID (`region` as in `state.titleCopy`, `savedAt` when the PS5 last wrote that folder or `null`) and only those pairs are accepted. `title` may be left out when that account has one. Only that one save folder is downloaded, edited and sent back |
 | `/api/stunt-edits` | `{"file": "…", "groups": ["jumps", "base", "bridges"], "options": {"challenges": true, "basePar": true}}` | The stat edits that mark those stunt types found and completed, for the page to add to `stats`. When every stunt of a kind is done, the county counters of Progress > Stunts too (stunt jumps 55 / 17 / 13 / 16 / 29 and under-the-bridge flights 67 / 35 / 32 / 17 / 51 for Vice-Dale, Mariana, Leonard, Lummox and Kelly). `options`, each off unless `true` and not on the page yet: `challenges` (stunt jumps done with their challenge: `completionstate` 3, `stuntjumpchallengescompleted.stuntjumps` and, once all 130 are, its county rows; as the game writes them, not tested on a PS5 through this code) and `basePar` (experimental: base jumps under par time, `completionstate` 3, `partimecompleted` and `partimescompleted.basejumps`; no base jump played in the owner's saves). No best-run times or distances are written. Another key or a value that isn't a boolean is dropped |
 | `/api/preview` | `{"file": "…", "stats": [...], "completion": {...}, "guns": {...}, "items": {...}, "garage": {...}}` | Works out the 100% checklist as it would be after these edits, without writing anything: `{"ok": true, "overall": {...}, "lines": [{key, value, of, percent, done}]}`, or `{"ok": false, "failed": [part names]}` naming the parts that fail on this save (`guns`, `items` and `garage` among them). Garage cars a compendium doesn't list yet are added to it, which can move the figure |
@@ -872,16 +824,13 @@ World tab sets the levels in it).
 | `/api/open-history` | `{"session": "…"}` | Opens an earlier download of the PS5 chosen, or a recovery copy of one |
 | `/api/open-backup-slot` | `{"backup": "…", "name": "…"}` | Opens a save of a download on its own, before a PS5 is chosen |
 | `/api/recover-slot?file=…&source=…&selectionId=…` | The decrypted file | Starts a `recover` job: the file into that save of the open download |
-| `/api/upload` | none | Starts sending the save back to the PS5 |
+| `/api/upload` | optional `{"to": "<account id>"}` | Starts sending the save back: mounts each save of the download through Garlic SaveMgr and writes the edited container into it; saves that weren't edited are left as they are. `to` writes to another account on the console instead |
 | `/api/cancel` | none | Stops the current task |
 | `/api/quit` | none | Closes Save Garage (refused while a transfer is running) |
 | `/api/update/check` | none | Checks GitHub for a new version now, in the background (a check less than 10 s after the last one, or while one runs, is skipped). Answers `state.update` |
 | `/api/update/settings` | `{"auto": false}` and/or `{"skip": "1.49.0" \| null}` | Turns automatic updates on or off, saved as `autoUpdate` in `config.json` in the data folder (its other settings are kept). Turning them off ends a download it started on its own and drops what it staged; a version the user chose (`/api/update/install`) stays. `skip` saves `skipVersion` (null takes it out): that version isn't downloaded or installed on its own, a download of it ends and a staged copy of it is dropped. Answers `state.update`; `bad_request` for anything else |
 | `/api/update/install` | none | The update prompt's Update and restart: gets the latest version ready (downloads it with every check a download always has, also with automatic updates off or the version skipped, or marks the one downloading or staged), then the page calls `/api/update/restart`. Answers `state.update`; refused with `not_installable` when this copy can't install it (`action` `download`) and `no_update` when no newer version is known |
 | `/api/update/restart` | none | Starts Save Garage again, so the staged update installs; answers `{"ok": true}` first. Refused with `busy` while a task runs and `no_update` when nothing is staged that may install (automatic updates on, or the version chosen with `/api/update/install`) |
-| `/api/signin` | none | Starts signing in to GarlicSaves, in the background, or goes on with the sign-in under way. Answers `state.garlic` |
-| `/api/signin/cancel` | none | Stops the sign-in under way; a key GarlicSaves gives after that isn't kept. Answers `state.garlic` |
-| `/api/signout` | none | Forgets the GarlicSaves sign-in on this computer: its entry in `config.json` and its key. Refused with `busy` while a task runs. Answers `state.garlic` |
 | `/api/xbox/…` | raw bytes or JSON | Xbox-format saves, experimental and not tested on an Xbox yet: see [Xbox saves](#xbox-saves-experimental-not-tested-on-an-xbox-yet) |
 
 Each edit names the value it replaces (`value`) and the new one (`newValue`); an edit whose `value` no longer matches
@@ -901,151 +850,26 @@ by as much. The stats are found by these names in the save's stats; a save that 
 275, 266 and 265. An
 `idx` is always the row as the save was downloaded: the ammo edits and the cash edits go in before the bank and Family
 Savings edits, since the BuckMe limit fix takes rows out of the inventory and the rows after them move. Errors
-come back as HTTP 409 `{"error": "<code>", "detail": "…"}`. `/api/pair`, `/api/download`, `/api/retry-decrypt`, `/api/patch`,
-`/api/patch-many` and `/api/upload` go through GarlicSaves and are refused with `not_signed_in` until Save Garage is
-signed in.
+come back as HTTP 409 `{"error": "<code>", "detail": "…"}`. `/api/download`, `/api/patch`, `/api/patch-many` and
+`/api/upload` talk to the console through Garlic SaveMgr, so they are refused with `console_not_found` until a console is
+chosen and answers.
 
-### GET /api/pending-decrypt
+### Download and send-back errors
 
-Asked for by the Download page (not polled in `/api/state`): checks whether the latest restorable download for the
-selected PS5 still has undecrypted story saves for the account that download was made for. Answers
-`{"pending": {"date": "20261129-170408", "user": "Name", "slotCount": 2, "decryptedCount": 0}}` or `{"pending": null}`.
+A job that fails ends with `job.status` `error` and `job.error` `{"code": "…", "detail": "…"}`.
 
-### Download reuse
+- `console_not_found`, `console_offline` and `console_timeout`: Garlic SaveMgr didn't answer, or the address wasn't a
+  Garlic SaveMgr.
+- `garlic_unreachable`, `garlic_http_error`: it answered with an error (the HTTP status is in `detail`).
+- `no_gta_save`: it lists no GTA VI save for that account.
+- `decrypt_failed`: a save's container couldn't be decoded with the key file (the save names are in `detail`); it is left
+  out as `skipped` when others can be read. `story_slots_empty` when every save was empty.
+- `incomplete_backup`: the original containers in `orig/` don't match the hashes kept with the download, so nothing is
+  written to the console.
+- `no_session`, `nothing_to_upload`, `bad_slot`, `selection_changed`: the page asked for something that isn't open.
 
-A download fetches fresh images unless the client explicitly sends a boolean `reuse: true`.
-With this option, the source download date is returned in `reuseSummary.sourceDate`.
-Before sending, the editor tries to remove every prior download marker for the console. Reused sessions are never automatically restored.
-The versioned per-slot and signed-image caches live under the console data folder, with hashed account paths,
-private directories (0700 on POSIX), and a 512 MiB file budget per cache. Old caches may be removed while
-the application is closed. Original backups live separately.
-
-`state.reuseSummary` says how the last download was made. `localGroup` is true when the whole download is an earlier
-one used again (only with `reuse: true`), and `sourceDate` is then that download's date (its folder name,
-`YYYYMMDD-HHMMSS` in this computer's time; `null` otherwise). `decrypted` counts the story saves, of the `total` in the
-download (the readable ones and those left out in `skipped`), whose decrypted copy came from the per-slot cache instead
-of a GarlicSaves decrypt. `reuseSummary` is `null` until a download, and after a restored session. A reuse goes by the
-dates and sizes in the PS5's transfer data, which a save sent to the PS5 from another computer, another data folder or
-an older Save Garage leaves as they were: it then picks the older copy, as the page says beside its switch.
-
-### Download errors
-
-A download that fails ends with `job.status` `error` and `job.error` `{"code": "…", "detail": "…"}`, where `detail` is
-the transfer code's own error, such as `TimeoutError: timed out`. Save Garage sends its GarlicSaves jobs with the
-worker key of its GarlicSaves sign-in, and GarlicSaves takes only so many jobs a minute from one key. A transfer-key
-request it turns down decides the code, since the transfer code can't go on without those keys: `key_rate_limited` when
-it answered 429 (rate limited) and `key_disabled` when it answered 401, or 403 from its API (a Cloudflare 403 page
-doesn't count): the sign-in was turned off or has expired, or key requests are turned off for its key. Their `detail` is
-the derivation's line below rather than the closed connection the transfer code saw. Pairing and sending back end the
-same way when one of their key requests is turned down. Once a request is refused no more go out for that derivation,
-and while a rate limit is known (its Retry-After, else 60 s) none does.
-
-A set of transfer keys is one `ppr_derive` job, and at most one more: GarlicSaves gives queued jobs to its workers
-oldest first and can't call one off, so a second request goes out only when the first has been on a worker for 7 s or
-ended without keys (3 s later), never after 20 s, and never while the first is still queued. A request with no answer at
-all after 5 s is sent again half a second later, up to twice without counting as one of those two, but only while
-GarlicSaves has answered none of them, and never with less than 5 s left: the unanswered one stays open, so a job it
-made after all is still used (#173). At most four requests go out in all. Its status is checked once a second (a check
-with no answer after 5 s is asked again), and asking stops when the transfer code stops waiting (after 30 s), at most
-42 s on. When two derivations in a row gave no keys in time, the relay asks GarlicSaves nothing for 120 s and holds the
-PS5's next tries unsent. A decrypt, encrypt or re-sign job's status is checked every 1.5 s for its first 30 s, every 3 s
-until 2 minutes, then every 5 s.
-
-Otherwise a timeout gets its code from when it came and from what GarlicSaves' key service did: `power_timeout` while
-the power prompt was up (stage `need_power`), `key_timeout` when a transfer-key derivation didn't give the transfer code
-its keys within its 30 s wait (it gave up, was still waiting or answered later), and `console_timeout` otherwise, for a
-PS5 that didn't answer.
-
-Before the power prompt, with nothing downloaded yet, the download starts once more by itself: 5 s after a
-`key_timeout` (stage `key_retry`), and after a `key_rate_limited` once the Retry-After GarlicSaves gave is over (60 s
-when it gave none, 75 s at most; stage `key_rate_wait`). Meanwhile `job.wait` holds the seconds left and `/api/cancel`
-ends the download. A second failure, a `key_disabled` and any failure after the power prompt end it. Decrypting the
-saves at the end of a download, and encrypting edits (`/api/patch`), use the same key: a decrypt or encrypt job
-GarlicSaves turns down ends with `garlic_rate_limited` (429) or `garlic_key_disabled` (401, or 403 from its API),
-without an automatic retry, and a `detail` such as `GarlicSaves is limiting requests (HTTP 429, retry after 60 s)`. A 401
-or 403 also sets `state.garlic.refused`, so the page says the sign-in was refused and offers to sign in again. One that
-GarlicSaves (or Cloudflare in front of it) answers with an HTTP 5xx, down or overloaded, ends with `garlic_unavailable`
-and a `detail` such as `GarlicSaves is unavailable (HTTP 503)`: a job is sent up to 4 times, and a running job's status
-asked for up to 4 times in a row, 3, 6 and 9 s apart, before it ends; so does a re-sign for another account. The primary
-save job has a 20-minute polling budget. A timeout that reaches the application is reported as `garlic_unavailable`.
-The other codes are `not_paired`, `not_signed_in`, `garlic_unreachable`, `console_rejected`, `download_failed`, `no_gta_save` and
-`no_story_slot`.
-
-`backup_clock` (1.55.0): one of Save Garage's relays, the backup key service or the backup service for the save crypto,
-refused a request of the job with an HTTP 401, which means the request's time was more than 90 s from the relay's clock:
-this computer's date and time are wrong. Once that happened, the job ends with `backup_clock` whatever failed after it
-(GarlicSaves' own error, a timeout), except a Cancel and the endings about the player's own steps or the save
-(`CLOCK_KEEPS`, `save_*`). Its `detail` is the refusal, with how far off the clock is when the relay's `Date` header said,
-then the code it would have ended with: `backup service: this computer's date and time look wrong, so it refused the key
-request (HTTP 401, the clock is about 7 minutes behind); then key_timeout`. A 403 from the key relay is still
-`garlic.KeyDisabled`; one from the backup service for the save crypto is a `relayworker.BackupRefused`.
-
-Each story save is decrypted and checked: a copy that isn't a JSAV save (GarlicSaves has sent back damaged copies now and
-then, GitHub issue #11) is asked for again, up to three decrypts in all. With the backup service on (or a worker of the
-user's own), a damaged copy from GarlicSaves goes to it at once, the job log says "GarlicSaves sent back a damaged copy
-(...), so Save Garage's backup service is decrypting it", and `job.backup` gets `"decrypt"` when its copy is used; when
-its copy is damaged too, the save is left out without asking again (1.52.0). A save that still can't be read is left out and
-listed in `state.skipped` (`why` is `damaged`, or `layout` for a JSAV save the reader can't follow); its file goes back
-to the PS5 unchanged. A copy whose save file starts with zeros where the game's save header goes (the first 0x170
-bytes), with no save of the game's in its chives.dat either, is a good copy of a slot the game hasn't saved anything in
-yet (1.53.0, GitHub #157): the Autosave's memory.dat is a fixed 2 MiB file of zeros until the game's first Autosave, and
-a PS5 account that opened GTA VI without saving has only that. It isn't asked for again or from the backup; it is left
-out with `why` `empty`, and an already decrypted one isn't decrypted again on a retry. When no story save can be read
-the download ends with `decrypt_bad` (a damaged copy among them), `decrypt_bad_backup` (1.52.0: the same, and Save
-Garage's backup service sent back a damaged copy too), `decrypt_failed`, `save_layout_changed` or, when every story save
-is empty, `story_slots_empty` (1.53.0). An encrypted save opened on its own that is empty ends with `enc_save_empty`. While sending back, a PS5 that asked for its data over IPv6 (a console that sends `01000000` at
-bytes 52-55 of its power request, issue #7) when the computer's network adapter for it has no link-local IPv6 address
-sets `job.hint` to `{"code": "local_ipv6", "adapter": "<adapter name, or empty>", "platform": "win32" | "darwin" | "linux"}`
-(pull request #14); the job keeps waiting (stage `waiting_console`), and the next connection from the PS5 clears it.
-The page then names the adapter and the two ways out: IPv6 on for it, or the experimental IPv4 send-back (`"ipv4": true`
-on `/api/upload`), with a button that cancels the waiting send-back and starts it again with that on. It isn't turned
-on by itself: no PS5 that asks for the newer answer is known to have sent back with the older one yet.
-The adapter's addresses come from psutil; on Windows, when psutil can't be loaded, from Windows itself (PowerShell's
-`Get-NetIPAddress`, pull request #18). Sending back ends with `adapter_query_failed` when that fails too, and with
-`tool_failed` when psutil is missing on another system.
-
-While sending back, `job.progress` counts the files the PS5 confirms, each checked against the upload's manifest
-(pull request #32): a confirmation that isn't one of its files, or with another size, ends the send with
-`upload_incomplete`, whose `detail` names the file (its name only, never the folders, which hold the PS5 user's ID) and
-the bytes that arrived against those sent. When the PS5 closes its side before every file is confirmed, the job waits
-for the rest at the stage `waiting_receipts` (part of "Sending your save" in the page's list of steps), which
-`/api/cancel` ends (with `upload_incomplete`). The 120 s wait restarts with each file or data chunk; when it runs out with files missing, the send
-ends with `upload_incomplete`, naming them. When every file is confirmed whole but the PS5 never sends its finish or close notification (GitHub issue
-#125), the send ends with `upload_unconfirmed` instead, with the same detail: the save is usually complete on the PS5. A new connection from the PS5 starts the count again, unless every file and
-the PS5's finish notification are in already; then nothing more is waited for. A close before any file arrived keeps
-the job waiting at `waiting_console` with `job.hint` `upload_no_files_yet` (unless a network hint above is showing); the
-next connection from the PS5, or a file arriving after all, clears it. When the PS5 had read the save list (the
-transfer catalogue, or the save headers too) before that close, the hint is `upload_save_on_ps5` (1.51.0): the PS5's
-"no data to transfer" (CE-120064-3), which a GTA VI save still on the PS5 causes; the page leads with deleting it. With
-the experimental replace option the same close is `upload_overwrite_rejected`. When the PS5 made a request before that close
-that the transfer code had no answer for, and no file had started since (pull request #40, GitHub issue #43), the hint
-is `upload_no_files_unsupported` instead, which the page shows as the same message with a note under it. Such a
-request is a control or data request the transfer code doesn't support, or a user registry key it has no value for
-(`0xB5`, answered with zeros). `job.log` has the transfer code's `[compat]` line for each: the command, `sub` (the
-PS5's running number for its requests) and the size, for `0xB5` the key and type too, never a payload or the PS5
-user's ID.
-
-`/api/upload` takes `{"to": "<user ID>"}` (one of `state.users`) to send the session's saves to another account on the same
-PS5. Every file of the save is re-signed for that account's PSN account ID (from the PS5's transfer data) with
-GarlicSaves' `resign` job, one job a file (stage `resigning`, with `progress`), and one copy is decrypted again to
-check it carries the new account (stage `resign_check`). The copy becomes a new library entry under the other
-user's save folder, keeping the PS5's own file headers with only the entry ID and the user in the path changed,
-and is sent like any other save. A copy made earlier in the session from the same files is used again. With `to`
-the upload doesn't need edits. It ends with `resign_failed` when GarlicSaves can't sign the saves or the copy
-doesn't check out (`garlic_unavailable` when GarlicSaves answered with an HTTP 5xx); nothing is sent then.
-
-The details (`job.log`, `job.error.detail`) show the data folder as `<data>`, the home folder as `~` and a PS5's ID in a
-path as `<console>`, since they get pasted into bug reports. A job that ends with `internal` (an error Save Garage didn't
-expect) has the error's whole traceback as the last entry of its `log`, one entry of several lines: every frame, and
-the error's text up to 2,000 characters.
-
-The job's `log` has a line for each derivation, saying why it gave no keys when it didn't: `Key service: answered in
-4.2 s (1 request)`, `answered too late, after 31.0 s (2 requests)`, `rate limited by GarlicSaves (retry after 60 s)` (or
-`no retry time given`), `refused (key requests turned off for this key)`, `refused (GarlicSaves called the request
-invalid)`, `no worker free after 30 s (3 requests queued)` (no GarlicSaves console took a request), `worker took too
-long (running after 30 s, 3 requests)`, `worker failed (no keys after 30 s, 3 requests)`, `could not reach GarlicSaves
-(no keys after 30 s, 3 requests)`, or `no answer after 30 s (3 requests)` while none of that is known yet. Timings,
-counts and reasons only: never the worker key, key material, the client or server values or an account ID.
+A send back writes only the saves that were edited; the console keeps its own copy of the rest. Each save is mounted,
+written and unmounted in turn; `job.progress` says how many of them are done.
 
 ### The World tab's edits
 
@@ -1867,8 +1691,8 @@ way.
 
 ### The container
 
-GTA VI writes every story save as an ASAV container, on PS5 (where GarlicSaves takes it apart: the JSAV Save Garage
-edits is its content, and the container itself comes back in `chives.dat`) and on Xbox alike:
+GTA VI writes every story save as an ASAV container, on PS5 and on Xbox alike. Save Garage decodes it with the key file:
+the JSAV inside is what the editor changes, and it packs it back into the same container when the save is sent:
 
 | Offset | What |
 |---|---|
@@ -1902,7 +1726,7 @@ checksum and the Save Game Header need no key.
 ### Endpoints
 
 All of them answer this computer only (a client from elsewhere gets HTTP 403, whatever `SAVEGARAGE_ALLOW` says), need
-no console and no GarlicSaves sign-in, and send nothing anywhere: the one download, the key file, happens only when the
+no console and nothing to sign in to, and send nothing anywhere: the one download, the key file, happens only when the
 user asks for it. Uploads are raw `application/octet-stream` bodies of 1 byte to 32 MiB (the key file at most 256 KiB),
 as for the local files of pull request #34. Errors are HTTP 409 `{"error": "<code>", "detail": "…"}`.
 
@@ -2084,19 +1908,19 @@ with `Content-Disposition: attachment` and the name in both forms (ASCII and RFC
 published, the imports), plus `maxUpload`, `platforms` (`ps5`, `xbox`, `victory`, `whiplash`) and `targets`.
 
 All of them answer this computer only (HTTP 403 for any other client, whatever `SAVEGARAGE_ALLOW` says), need no PS5
-and no GarlicSaves sign-in, and send nothing anywhere: the one download is the key file, and only when the player asks.
+and nothing to sign in to, and send nothing anywhere: the one download is the key file, and only when the player asks.
 
 ### To a PS5
 
 A save from another platform reaches a PS5 the way any file on this computer does (pull request #34): with it open,
 "Prepare to send to the PS5" closes it and keeps the edited file, the player opens a download of their PS5 and chooses
-the save it replaces, and `POST /api/recover-slot` puts it in that save (GarlicSaves encrypts it for the signed-in
-account; the save keeps its own mission title on the PS5). Then the download goes back with Send back as usual, and
+the save it replaces, and `POST /api/recover-slot` puts it in that save (Save Garage packs it with the key file; the
+save keeps its own mission title on the PS5). Then the download goes back with Send back as usual, and
 "Put the originals back" undoes it. The Autosave keeps its 2,080,000-byte limit. The page shows these steps, from the
 Xbox cloud download to Send back, wherever the player is on the way.
 
-A jailbroken PS5 with Garlic Manager takes the `ps5-container` export instead, with no Data Transfer and no GarlicSaves
-sign-in. An unedited Xbox Series Autosave converted this way (the same ciphertext, version 1, the current time, filled to
+A PS5 takes the `ps5-container` export too: copy it over the save with Garlic SaveMgr, or put it where the console's
+save manager expects it. An unedited Xbox Series Autosave converted this way (the same ciphertext, version 1, the current time, filled to
 2 MiB) was loaded in the game on two jailbroken PS5s (pull request #109): on 3 Dec 2026 a file made by a separate script
 with the same steps (PPSA38500, system software 12.60), then this export itself (7.61, Garlic Manager v1.15-beta23),
 played on, saved and loaded again. A manual slot, an edited save and a save moved to another slot haven't been loaded on
@@ -2114,137 +1938,29 @@ Whiplash backup without the player's zip), `platform_bad_slot`, `platform_no_upl
 `platform_no_export`, `selection_changed`, `no_slot`, `busy`, `bad_request`, and the `xbox_*` codes of "Xbox saves" above
 (`xbox_keys_missing` when an encrypted save needs the key file).
 
-## Encrypted PS5 saves (experimental: jailbroken PS5, or no Data Transfer)
+## The PS5 connection: Garlic SaveMgr
 
-For a PS5 that can't pair or use Data Transfer (a jailbroken console above all). The player copies a GTA VI save off
-the PS5 over FTP, from `/user/home/<user>/savedata_prospero/<TITLE>/`: the encrypted image of one save
-(`sdimg_SAVEDATASARC0000` to `sdimg_SAVEDATASARC0014` for the manual saves, `sdimg_sce_sdmemory` for the Autosave), the
-folder, or a zip of it. Save Garage decrypts it with the player's own GarlicSaves sign-in (with the local worker stepping
-in when GarlicSaves is busy or down, as for a download; the local worker alone when there is no sign-in and it does the
-save crypto), opens it in the editor as a file on this computer (`localEdit`, as in "Saves on this computer"), and on
-export encrypts the saved edits again, for the same account, as an image of the same name and size that the player
-copies back over the original with the game closed. No pairing, no Data Transfer, and nothing is sent to the PS5.
-engine/encsave.py holds the checks; engine/app.py the endpoints, which answer this computer only (loopback clients).
-The page marks it "Experimental, not tested on a PS5 yet".
+Save Garage's only PS5 connection is **[Garlic SaveMgr](https://github.com/earthonion/garlic-savemgr)**, a save manager
+that runs on the console and serves its saves over HTTP on port 8082 (engine/garlicmgr.py). There is no sign-in, no
+pairing, no Data Transfer and no key of our own.
 
-What a PS5 needs from the image (seen on a jailbroken PS5, 2 December 2026):
+| Endpoint of Garlic SaveMgr | Used for |
+|---|---|
+| `GET /api/status` | `consoleStatus`: whether it answers, and what is mounted |
+| `GET /api/users` | the console's users (`state.users`) |
+| `GET /api/saves` | the GTA VI saves it lists; `/api/download` reads only the ones of the chosen account |
+| `GET /api/mount?idx=N` | mount one save before reading or writing it |
+| `GET /api/download` | the mounted save's folder, as a zip, with the game's own container inside |
+| `POST /api/upload_file?name=<file>` | write an edited container into the mounted save |
+| `GET /api/unmount` | finalize the save and unmount it |
 
-- **The save's whole `sce_sys`.** The image must hold `param.sfo`, the 96-byte `keystone` and `icon0.png` (when the save
-  has one): without the keystone the game says the data is corrupted and deletes it. The decrypt asks for the whole
-  `sce_sys` (GarlicSaves' `include_sce_sys`, and the local worker's job parameters `{"include_sce_sys": true}`), the
-  open refuses a copy without them (`enc_no_keystone`, `enc_no_sfo`), and the export copies the source image's whole
-  decrypted folder (`sce_sys`, `chives.json`, `chives.dat`) and changes only the save file and the header time.
-- **The account.** The image is encrypted for param.sfo's `ACCOUNT_ID`, 8 bytes, as 16 hex digits in the order param.sfo
-  keeps them. A user never activated for PSN, common on a jailbroken PS5, has `0000000000000000` there, and that is the
-  right account for them. The export may name another account (`account`); param.sfo's `ACCOUNT_ID` is then set to it
-  too. (`sfo_fields`' `_account` is never used here: it reads an all-zero `ACCOUNT_ID` as `5341564544415441`.)
-- **The newest save.** The game's Continue loads the save with the newest time in its ASAV header (0x20, a 64-bit Unix
-  time). The re-encode copies the header of the template in `chives.dat`, so the export sets the current time there
-  (never earlier than the save's own) and works out the header checksum (0x160) again. A template whose checksum is
-  already wrong is refused (`enc_bad_checksum`).
-- **The size.** `chives.json` (kept) says the image's layout; the image that comes back must have the size of the one
-  the player opened (8 MiB for a manual save, 20 MiB for the Autosave), else `enc_size_changed`. The Autosave keeps its
-  2,080,000-byte limit (`save_autosave_too_big`), and the local worker pads `memory.dat` to its fixed 2 MiB.
-- **The allocation** (CE-100028-1; found by someasshole, TwistIt). An image is `SAVEDATA_BLOCKS + SYSTEM_BLOCKS` blocks
-  of 64 KiB, the two 8-byte counts in its param.sfo: 64 + 64 for a manual save, 160 + 160 for the Autosave, 48 + 48 for
-  the Player and settings saves, in every game-written image we have. A rebuilt save whose image was one SYSTEM_BLOCKS
-  region bigger than declared wouldn't download back from PS Plus cloud storage. `encsave.normalize_allocation` checks
-  the copy that goes to the encrypt against `chives.json`'s `pfs` geometry (and its `sfo` copy of the counts, when it
-  has one): an image of savedata + system is left alone; one of savedata + 2 × system, on a PS5 geometry it knows (PFS
-  version 2, mode 13, `fs_ext` equal to SYSTEM_BLOCKS), gets `SAVEDATA_BLOCKS = image - system` and nothing else
-  changed. Any other mismatch is never guessed at and never refused: the save goes as it is, the job log gives the
-  block counts, and the page warns that it loads on the PS5 but a PS Plus cloud copy may not download back
-  (`encrypted.export.cloudRisk`, `slots[].cloudRisk` for a send-back). A folder without the geometry is "unchecked".
-  After the encrypt the image is compared with what its param.sfo declares (a different size is the same warning); only
-  a geometry or image that contradicts itself is refused (`enc_bad_layout`; `enc_bad_result`: no PFS magic, not whole
-  64 KiB blocks, or a block count in its plain PFS header, 0x38, that isn't its size). A Data Transfer send-back does
-  the same on its `mod/` copy. A re-sign for another account keeps each image's own param.sfo, so only the one copy
-  decrypted to check the account is checked, and only logged; the Garlic Manager export changes only the file inside
-  an image already on the PS5. No account ID is logged.
-- The encrypt worker's CoW rebuild (1.51.0). The worker (GarlicTransfer's local worker, which GarlicSaves, the backup
-  service and the PS5 helper run) rebuilds an image with a system region (`fs_ext` not 0) as a copy-on-write image: a
-  PFS of `(block_count - fs_ext) & ~0xF` blocks, filled, then grown to `block_count` and given its system region by the
-  kernel. Its geometry is `chives.json`'s `pfs` (param.sfo's counts only when there is no `chives.json`), so the
-  allocation repair above, which changes SAVEDATA_BLOCKS only, never changes it. `encsave.check_cow` refuses, before
-  anything is sent and with nothing changed, a geometry the worker would refuse (`enc_cow_layout`: PFS version not 2,
-  blocks not 64 KiB, `fs_ext` not below `block_count`, fewer than 2 data blocks, `backup_header_count` not 1, a size
-  that isn't `block_count` blocks), and the repair is only made on a geometry it accepts. The worker's own
-  `Cannot finalize the populated CoW image` (its last step failed on its console) is `enc_cow_failed`, not `internal`;
-  from GarlicSaves it is tried once on the fallback (the backup service or the PS5 helper, when allowed), and when that
-  fails too GarlicSaves' error is the one shown.
+A save's container (ASAV, version 1 on a PS5) is decoded and encoded **here**, by engine/xboxsave.py with the key file;
+the console's ZIP is only the transport. Download, patch and send back keep the layout described in
+[Saves on this computer](#saves-on-this-computer): `orig/<image>` is the container as the console sent it,
+`dec/<image>/` its decoded contents, `mod/` the saved edits and `enc/<image>` the container packed again for the send.
 
-Endpoints:
-
-- `POST /api/local-enc/inspect?name=<file name>`, the image or a zip as `application/octet-stream`, up to 192 MiB:
-  keeps it in the data folder's `encrypted/uploads/` (the newest 6) and answers `{"id", "fileName", "created", "saves":
-  [{"name": "sdimg_SAVEDATASARC0001", "inner": "SARC0001", "size": 8388608, "autosave": false}]}`. An image is checked to
-  be a PFS image (its magic at 0x08, whole 64 KiB blocks) under the name the PS5 gave it (a folder pick sends
-  `PPSA01547/sdimg_…`; only the last part counts). A zip's story images are found at any depth; the other images of the
-  title (`sdimg_SAVEDATAPlayer` and the like) are left out.
-- `POST /api/local-enc/open` with `{"id", "name"}` starts an `enc-open` job (stages `enc_decrypting`, `enc_checking`,
-  `enc_opened`): the decrypt (a damaged copy is asked for again, as for a download), the checks above, then the save
-  opens as a file on this computer, with its mission title and `savedAt` from param.sfo. Its session keeps
-  `encrypted/image/<name>` (the image as chosen), `encrypted/source/<name>/` (the decrypted folder) and
-  `encrypted/info.json`; opening the save again from the list of saves edited here keeps them.
-- `POST /api/local-enc/export` with `{"selectionId", "account": "<16 hex digits>" | null}` starts an `enc-export` job
-  (stages `enc_preparing`, `encrypting`, `enc_checking`, `enc_exported`) on the save as last saved.
-- `GET /api/local-enc/download?selectionId=…` answers the last export, named as the image it came from.
-
-In `state`: `encryptedCrypto` says whether an encrypted save can be decrypted and encrypted now (a GarlicSaves sign-in,
-or a local worker that does the save crypto). While a save opened this way is open, `encrypted` is
-`{"name", "inner", "size", "account", "titleId", "fileName", "experimental": true, "tested": false, "export": null |
-{"name", "size", "account", "accountChanged", "time", "created", "upToDate"}}`, `upToDate` false once the edits are
-saved again after the export; otherwise null. `GET /api/local-library` gives each file `"encrypted": true` when it was
-opened this way.
-
-Errors, HTTP 409 or a job's `error.code`: `enc_not_image`, `enc_bad_name` (renamed, so the save can't be told),
-`enc_decrypted` (a decrypted save: Open a save file takes it), `enc_none`, `enc_too_big`, `enc_two_copies`,
-`enc_no_upload`, `enc_decrypt_bad`, `enc_decrypt_bad_backup` (1.52.0: the backup service's copy was damaged too),
-`save_layout_changed`, `enc_no_keystone`, `enc_no_sfo`, `enc_no_template`,
-`enc_no_layout`, `enc_bad_template`, `enc_bad_sfo`, `enc_no_account`, `enc_bad_account`, `enc_bad_checksum`,
-`enc_size_changed`, `enc_bad_layout`, `enc_cow_layout`, `enc_cow_failed`, `enc_bad_result`, `save_autosave_too_big`, `enc_not_open`, `enc_no_export`, `not_signed_in`, `selection_changed`,
-`bad_slot`, `busy`, and the GarlicSaves codes of a download's decrypt.
-
-## Signing in to GarlicSaves
-
-GarlicSaves authorises each installation with the user's own GarlicSaves account (device authorisation, as GarlicTransfer
-0.4.0 does it), and every GarlicSaves job carries the worker key it gives, in the `X-Worker-Key` header. There is no
-built-in key. `state.garlic` says where things are:
-
-- `signedIn`: Save Garage has a worker key: the stored sign-in's, or `SAVEGARAGE_DEV_WORKER_KEY`'s (`devKey` true;
-  for development and tests only, it comes before a stored sign-in and is never passed on to the transfer tools).
-- `username`: the GarlicSaves account of the stored sign-in, for the page to show (`null` when GarlicSaves named none,
-  or with a development key). The key itself is never in the state, the job log, a job's details or an error.
-- `stored`: a sign-in is stored (Sign out forgets it).
-- `refused`: GarlicSaves turned the key in use down in its latest answer (HTTP 401, or 403 from its API): the sign-in
-  was turned off or has expired. Cleared by an answer that goes through, or by signing in again.
-- `signin`: the sign-in under way. `status` is `idle`, `starting` (asking GarlicSaves for a code), `waiting` (with the
-  `code` to enter on GarlicSaves, the `link` to open, always an `http` or `https` address, and `expiresIn`, the seconds
-  left), `done`, or `error`, with `error` saying why and `http` the HTTP status of the answer it stopped at:
-  `unreachable` (no answer to the first request, or to three checks in a row), `rate_limited` (429 to the first
-  request), `unavailable` (a 5xx to the first request, or to three checks in a row), `expired` (the code ran out,
-  after `expires_in` or 10 minutes, or GarlicSaves said so), `refused` (GarlicSaves turned the sign-in down),
-  `bad_link` (a sign-in link that isn't an http or https address), `bad_answer` (an answer Save Garage doesn't
-  understand), `not_saved` (`config.json` couldn't be written) or `internal`.
-
-`POST /api/signin` runs the flow in the background: `POST <server>/api/v1/device/code` with `{"name": "Save Garage"}`
-(nothing about the computer), which must answer a `device_code`, a `user_code` (letters, digits, spaces and hyphens, at
-most 32), a `verification_uri` (an `http` or `https` address, ASCII, with a host and no user name) and, optionally, the
-numbers `expires_in` (1 to 86,400 s) and `interval` (0 to 3,600 s). Then `POST <server>/api/v1/device/token` with
-`{"device_code": "…"}`, every `interval` seconds but never more often than every 3 s: `authorization_pending` (HTTP 202,
-or as RFC 8628's 400 error) waits on, a 429 or `slow_down` adds 5 s to the interval (or waits what `Retry-After` asks),
-up to two missing answers or 5xx in a row are tried again, and an HTTP 2xx with `"status": "authorized"` must carry a
-`worker_key` (16 to 512 printable characters without spaces, quotes or backslashes) and an `installation_id`, and may
-carry a `username`. Anything else ends the sign-in with the error above. Only those three fields are kept; nothing else
-GarlicSaves answers is logged or shown. These requests go without a worker key, through the same curl, proxy and
-User-Agent as every other GarlicSaves request; the key and the request bodies go to curl on its standard input, not on
-its command line.
-
-The sign-in is stored as `"garlicSaves": {"workerKey", "installationId", "username"}` in `config.json` in the data
-folder, written with mode 600 (a `config.json` holding a sign-in that others can read is set back to 600 at start-up);
-`POST /api/signout` takes it out again and keeps the other settings. The update install and rollback
-(engine/bootstrap.py) never write to the data folder's `config.json`. The `workerKey` setting of versions before 1.30.0
-is no longer read.
+The console in use is remembered in `config.json` (`"garlicMgr": {"url": …, "host": …}`) and in `last_console.json`;
+nothing about an account or a key is stored.
 
 ## Unsaved edits kept across a restart (1.53.0)
 
@@ -2428,65 +2144,3 @@ then writes only that row's flag. An equip is refused with `kept_elsewhere` as b
 - A record holds at most `maxKits` (60) garments; more is `too_many_kits`. Tested on a PS5 (pull request #115): records of 42 (Lucia) and 60
   (Jason) garments, copied from a game-written 100% save, were listed and could be worn. The game listed them under its own name for them, not as
   "Outfit".
-
-
-## Windows Xbox cloud branch (experimental)
-
-By LotteWS (pull request #120). EXPERIMENTAL, Windows only: tested on Xbox by players (LotteWS on an Xbox Series X;
-NeoK182 on Windows x64, money edits and the 1010 x Grotti Collab re-offer; jays8043, the 1010 x Grotti Collab event
-through the send-back; and other players who report that it works), not tested by the maintainer. `engine/xbox_cloud`
-works on GTA VI only (title ID `2035456122`, `0x7952987A`, and an SCID ending in `7952987a`): discovery, the broker,
-`Storage` and uploads all refuse any other target. Requests go to the native broker (Connected Storage on
-`titlestorage.xboxlive.com`, signed inside the Xbox app's package) or, for an upload address Microsoft returned,
-directly to `https://<account>.blob.core.windows.net` without credentials, proxies or redirects; any other address is
-refused before it is sent (`transport.check_url`). No extra Python package is needed.
-
-`state.xboxCloud` describes the Windows-native sign-in, explicit account confirmation, current download batch,
-recognised story saves (title, slot, percentage and timestamp), local folders and the most recent verified transfer,
-with `supported` (Windows), `experimental: true` and `tested: false` (not tested by the maintainer; players have tested
-it). No credential or SAS URL is included. It is sent only to a page on this computer: a client from another network
-that `SAVEGARAGE_ALLOW` lets in gets `{"supported": false}`. `state.xboxCloudSession` identifies an Xbox batch open in
-the local editor. The existing `selectionId` guard also protects multi-slot local Xbox edits.
-
-The following POST endpoints are loopback-only and use the same Host, Origin and desktop-session checks as local
-file editing. All jobs share the existing single-job lock; moving between screens neither cancels nor starts jobs.
-
-| Endpoint | Body | Result |
-|---|---|---|
-| `/api/xbox-cloud/app` | `{}` | Open the Windows Xbox app for manual sign-in/account switching. |
-| `/api/xbox-cloud/signin` | `{}` | Job: verify the Xbox app account against Microsoft's profile service and discover exact GTA VI metadata. |
-| `/api/xbox-cloud/confirm` | `{"titleId":"..."}` | Job: reconnect the displayed account and game, verifying cloud read permission. |
-| `/api/xbox-cloud/download` | `{}` | Job: full raw download, immutable hashes and a separate editable tree; replace the current list with this batch only. |
-| `/api/xbox-cloud/editor` | `{"fetchKeys":true}` | Job: open all recognised story saves through the existing local editor. Fetch format keys only when explicitly requested. |
-| `/api/xbox-cloud/backup` | `{}` | Job: choose a directory and copy the verified batch to its timestamped child folder. |
-| `/api/xbox-cloud/folder` | `{"which":"download"}` or `{"which":"backup"}` (nothing else) | Open that actual existing directory. |
-| `/api/xbox-cloud/prepared?container=...` | ASAV bytes, `application/octet-stream` | Job: authenticate and import a prepared story save into that existing slot, preserving other saved edits. Since 1.52.0 a container made for another slot or platform is moved into this slot (`platforms.fit_slot`, below) instead of failing with `xbox_slot_mismatch`. |
-| `/api/xbox-cloud/place` | `{"upload":"<id>","save":0,"container":"SARC0006,savedGame"}` | Job (1.52.0): put one save of an upload kept by `/api/platform/inspect` (a file, a folder sent as a zip, or a zip, as the PS5 flow's Open a save file takes them) into that existing slot of this account, in place of the save there, preserving other saved edits. Nothing is sent until `upload`. Errors: `xbox_no_download`, `xbox_no_such_slot`, `xbox_no_such_save`, `xbox_keys_missing`, `platform_no_upload`, and the `platform_` and `xbox_` codes of reading the save. |
-| `/api/xbox-cloud/upload` | `{"confirmed":true}` | Job: validate story pairs, back up again, require matching account/game and cloud revisions, replace changed existing containers, read back to verify. |
-| `/api/xbox-cloud/restore` | `{"confirmed":true}` | Job: restore all containers selected in the last send from its independent pre-write backup. |
-| `/api/xbox-cloud/leave` | `{}` | Job: keep the Xbox editing session and restore the previous PlayStation editor context. |
-
-**Someone else's save in one of your slots** (`place`, 1.52.0, EXPERIMENTAL, not tested on an Xbox). A story save is
-tied to its slot only by its ASAV header: the slot's name (0x128), its number (0x15C) and the Autosave mark (0x150),
-covered by the header checksum (0x160) and the integrity trailer. `platforms.fit_slot` rewrites those three fields and
-the version (2), then the checksum and the trailer; the encrypted game data is kept byte for byte, the title, time,
-list value and percentage stay, and the result must decode to the same JSAV. The "Save Game Header" blob is made
-again from the result and has no slot field. The trailer is keyed with the game's fixed values, the same for every
-player: no account or console identity is part of the container, so there is no per-account signature to redo. Whether
-the game checks anything inside the save data about who made it isn't known; that data is never changed. A decrypted
-PS5 save without its container is packed under the header of the save it replaces. The cloud container keeps its own
-name and display name. Each save of `state.xboxCloud.saves` has `replaced` (`{"from", "slot", "title", "replacing"}`)
-while the editable copy holds a save put there, until the next download.
-
-**The last download** is kept in the data folder (`xbox-cloud/downloads/<time>`). When Save Garage starts, and after a
-sign-in (that account's only), the newest complete one whose backup still verifies is the current batch again, with
-`state.xboxCloud.restored: true`; Open download directory opens it. Each save has `savedAt`, the time the game wrote into
-the save's own header (0x20, ISO 8601 in UTC), and `cloudAt`, when the console last stored the container in the cloud
-(the container's `clientFileTime`, or null).
-
-`xboxCloud.transfer.status` is `running`, `verified` or `error`. A timer, HTTP acceptance or screen navigation is never
-evidence of a successful send. A failed or uncertain send keeps its pre-write recovery point when one exists. The
-Connected Storage journal is local runtime recovery data and contains no authentication credential. Uploads are not
-automatically retried. The existing local format APIs and PlayStation transfer endpoints keep their original meaning.
-Errors: `xbox_windows_required` (not Windows; refused before a job starts), `xbox_confirm_needed` (upload or restore
-without `"confirmed": true`), `bad_request` (an unknown action or folder), and the `xbox_` codes of the job.

@@ -1,5 +1,5 @@
-"""Requests the local API turns down before doing anything (pull request #38): saving several saves in one job needs
-the GarlicSaves sign-in, as saving one does, and the Save data browser takes no negative offset."""
+"""Helpers used by other tests (a request to the app's handler without a server), and the Save data browser's offset
+refusal (pull request #38). The sign-in tests that used to live here are gone with the GarlicSaves sign-in."""
 import email.message
 import io
 import json
@@ -16,7 +16,7 @@ import app
 import money
 import synth
 
-CONSOLE = {'hostId': 'C0151B94DE35', 'host': '192.0.2.10', 'name': 'PS5', 'firmware': '14230000'}
+CONSOLE = {'url': 'http://192.0.2.10:8082', 'host': '192.0.2.10', 'name': 'PS5'}
 SLOT = 'sdimg_SAVEDATASARC0001'
 
 
@@ -34,25 +34,6 @@ def request(method, path, body=None):
     (h.do_POST if method == 'POST' else h.do_GET)()
     head, _, answer = h.wfile.getvalue().partition(b'\r\n\r\n')
     return int(head.split()[1]), json.loads(answer)
-
-
-class SignIn(unittest.TestCase):
-    OPEN = {'console': CONSOLE, 'session': '/nowhere', 'selectionId': 'a' * 24, 'localEdit': False,
-            'slots': [{'file': SLOT, 'inner': 'SARC0001', 'dir': '/nowhere', 'modified': False}]}
-
-    def test_saving_several_saves_needs_the_sign_in(self):
-        self.assertIn('/api/patch-many', app.NEEDS_SIGNIN)
-        with patch.dict(app.STATE, self.OPEN), patch.object(app.G, 'key', None), patch.object(app, 'start_job') as start:
-            self.assertEqual(request('POST', '/api/patch-many', {'items': [{'slot': SLOT, 'money': []}]}),
-                             (409, {'error': 'not_signed_in', 'detail': ''}))
-            self.assertEqual(request('POST', '/api/patch', {'slot': SLOT, 'money': []})[1]['error'], 'not_signed_in')
-        start.assert_not_called()
-
-    def test_signed_in_it_starts(self):
-        with patch.dict(app.STATE, self.OPEN), patch.object(app.G, 'key', 'k' * 32), \
-                patch.object(app, 'start_job', return_value=7) as start:
-            self.assertEqual(request('POST', '/api/patch-many', {'items': [{'slot': SLOT, 'money': []}]}), (200, {'job': 7}))
-        start.assert_called_once()
 
 
 class SaveDataOffset(unittest.TestCase):

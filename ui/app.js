@@ -23,7 +23,7 @@
   const ignite = el => { if (!el || !motionOK()) return; el.classList.remove('is-igniting'); void el.getBoundingClientRect(); el.classList.add('is-igniting');
     el.addEventListener('animationend', () => el.classList.remove('is-igniting'), {once: true}); };
 
-  const STEPS = [['connect', 'Connect'], ['signin', 'Sign in'], ['pair', 'Pair'], ['download', 'Download'], ['edit', 'Edit'], ['send', 'Send back']];
+  const STEPS = [['connect', 'Connect'], ['download', 'Download'], ['edit', 'Edit'], ['send', 'Send back']];
   // the masthead's art goes from day to night through the steps: [file, crop, a daytime shot dimmed behind the night UI]
   const MAST_ART = {connect: ['place-leonida-keys-1600.webp', '50% 60%', 1], signin: ['place-mount-kalaga-1600.webp', '50% 50%', 1],
     pair: ['texture-sunset-palms-1600.webp', '50% 50%'], download: ['extra-vice-city-sign-1600.webp', '40% 70%'],
@@ -733,7 +733,6 @@
     const sub = t => p.cmd && /^sudo /.test(t) ? `<code class="pb-sub" data-no-i18n>${esc(t)}</code>` : `<span class="pb-sub">${esc(t)}</span>`;
     const li = s => Array.isArray(s) ? `<li><span class="pb-step">${esc(s[0])}</span>${sub(s[1])}</li>` : `<li><span class="pb-step">${esc(s)}</span></li>`;
     const btn = (f, primary) => !f ? '' : f.go ? `<button type="button" class="btn small${primary ? ' primary' : ''}" data-act="pb-go" data-go="${esc(JSON.stringify(f.go))}">${esc(f.label)}</button>`
-      : f.xbox ? `<button type="button" class="btn small${primary ? ' primary' : ''}" data-xbox-go="${esc(f.xbox)}">${esc(f.label)}</button>`
       : `<button type="button" class="btn small${primary ? ' primary' : ''}" data-act="${esc(f.act)}"${Object.entries(f.data || {}).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}>${esc(f.label)}</button>`;
     const acts = [opts.noFix ? '' : opts.fixHtml || btn(p.fix, true), btn(p.fix2, !p.fix && !opts.fixHtml), p.help && !opts.noHelp ? helpLink(p.help[0], p.help[1], 'More help') : '',
       opts.close ? `<button type="button" class="btn small quiet" data-act="pb-close">Close</button>` : ''].filter(Boolean).join('');
@@ -905,7 +904,7 @@
   // a slot left out of the download because it couldn't be read (state.skipped): its title, else its file's number
   const skippedName = s => s.subtitle ? missionName(s) : s.file.replace(/^sdimg_(SAVEDATA)?/, '');
   // the steps: a Save Garage from before 1.30.0 has no GarlicSaves sign-in (no state.garlic), so no Sign in step either
-  const stepsOf = st => xboxUI() ? window.SGXboxFlow.steps : st?.garlic ? STEPS : STEPS.filter(([id]) => id !== 'signin');
+  const stepsOf = () => STEPS;
   // a step's chip: where you are, out of how many, and what comes next (the steps on the masthead show only numbers on a phone)
   // 1.53.0 (st3): "You are here: Step 2 of 6", Next, and a row of dots, one a step, the done ones lit
   function stepChip(id, st) {
@@ -929,18 +928,16 @@
   const st3Trap = (text, kind = 'caution') => `<p class="st3-trap">${sign(kind)}<span>${text}</span></p>`;
   const st3Time = text => `<p class="st3-time">${ic('time')}<span>${text}</span></p>`;
   // pairing, downloads, saving edits and sending go through GarlicSaves: without a sign-in the page asks for one first
-  const mustSignIn = st => !!(!st?.localEdit && st?.garlic && !st.garlic.signedIn);
+  const mustSignIn = () => false;      // there is no sign-in any more: the console does the crypto it needs
 
   // views outside the steps, opened from the masthead, the footer or a Help link; the steps stay as they are under them
   const SIDE = ['credits', 'help', 'usage'];
   // the screen to show: Credits or Help when one was opened, else the step the flow is at
   // the experimental Xbox cloud transfer (pull request #120, ui/xbox-download.js): only on Windows, once chosen there;
   // everywhere else this is false and the steps below are the PS5's, as before
-  const xboxUI = () => window.SGPlatformChoice?.getPlatform() === 'xbox';
+  const xboxUI = () => false;          // the Xbox cloud connection is gone; the Xbox format stays as an export
   const viewFor = st => SIDE.includes(S.manualView) ? S.manualView : flowView(st);
   function flowView(st) {
-    if (xboxUI()) return window.SGXboxFlow.getStep();
-    if (st.xboxCloudSession && S.manualView === 'connect') return 'connect';
     if (st.localEdit) return 'edit';
     const job = st.job || {};
     // a Re-pack from "Check my saves for cloud problems" runs where that check is, on the Send back step, so its progress
@@ -949,8 +946,6 @@
     const ok = id => available(id, st), mv = SIDE.includes(S.manualView) ? S.sideFrom : S.manualView;   // under Credits or Help: the step it was opened from
     if (mv && ok(mv)) return mv;
     if (!st.console) return 'connect';
-    if (mustSignIn(st)) return 'signin';
-    if (!st.paired) return 'pair';
     if (!st.hasSession) return 'download';
     if (job.kind === 'upload' && job.stage === 'uploaded') return 'send';
     return 'edit';
@@ -958,7 +953,7 @@
 
   function available(id, st) {
     if (st.localEdit) return id === 'edit';
-    return {connect: true, signin: !!st.garlic, pair: !!st.console, download: !!(st.console && st.paired), edit: !!st.hasSession, send: !!st.hasSession}[id];
+    return {connect: true, download: !!st.console, edit: !!st.hasSession, send: !!st.hasSession}[id];
   }
 
   // ---- a new version under an open page (issue #84). "Restart now" installs an update while this page stays open, and
@@ -1001,7 +996,6 @@
     if (S.restarting && (S.restarting.down || st.version !== S.restarting.from) && !st.update?.restarting) {
       const host = S.restarting.host;           // Save Garage is back after Restart now: check the service, pick the PS5 again
       S.restarting = null;
-      api('/api/network', {}).catch(() => {});
       if (host && !st.console) {
         api('/api/console', {host}).then(next => { S.manualView = null; onState(next); }).catch(() => onState(st));
         return;
@@ -1038,17 +1032,14 @@
       if (returnTarget) S.slot = returnTarget;
     }
     S.state = st;
-    window.SGPlatformChoice.setSupported(st.xboxCloud?.supported === true);
-    window.SGXboxFlow.update(st);
+
     if (supportDlg?.dataset.mode === 'ask' && job.status === 'running') supportClose();   // never during a job
     if (prevJob && prevJob !== jobKey && job.status === 'done') jobDone(job);
     if (prevJob && prevJob !== jobKey && job.status === 'error') { S.localError = null; pendingReturnAfterSave = false; }
     if (prevJob !== jobKey && S.localError?.code === 'busy') S.localError = null;   // the job it waited for moved on: never a stale "busy"
     const downloadFailed = !!(prevJob && prevJob !== jobKey && job.kind === 'download' && job.status === 'error');
     S.lastJob = jobKey;
-    const signin = st.garlic?.signin?.status;
-    if (S.lastSignin && S.lastSignin !== 'done' && signin === 'done') signedIn();
-    S.lastSignin = signin || null;
+
     trackStall(job);
     // edits being saved make any export made before them out of date: its download goes (the destination picked stays).
     // Cleared while the save runs, not when it ends, so an export made after it is never cleared.
@@ -1061,32 +1052,13 @@
     safely('foot', renderFoot);
     safely('route', renderRoute);
     safely('main', renderMain);
-    if (downloadFailed) safely('decrypt', () => showPendingDecrypt(main.querySelector('[data-pending-decrypt]')));
     for (const btn of $$('[data-act="retry-decrypt"]')) btn.disabled = running();
-    safely('signin', renderSigninLeft);
     safely('job', renderJob);
     renderPending();
     safely('drafts', () => dkState(st));
   }
   function safely(what, fn) {
     try { fn(); } catch (e) { try { console.error('Drawing ' + what, e); } catch { /* no console */ } }
-  }
-
-  // a sign-in just went through: say so, then go back to what needed it (or on to the next step)
-  function signedIn() {
-    passed('Signed in', 'GarlicSaves approved Save Garage on this computer.');
-    S.manualView = S.signinFor || null;
-    S.signinFor = null; S.localError = null; S.mainKey = '';
-    if (returnFile) setTimeout(() => autoPackReturn(S.state), 0);
-  }
-
-  // show the sign-in step; back: the step that needed the sign-in, to return to once signed in; start: begin at once
-  function goSignIn(back, start) {
-    S.localError = null; S.signinFor = back || S.signinFor || null; S.manualView = 'signin'; S.mainKey = '';
-    renderRoute(); renderMain(); renderSigninLeft(); renderJob(); renderPending(); main.focus();
-    if (start) {
-      act('/api/signin', {}, g => { if (S.state) S.state.garlic = g; S.mainKey = ''; renderStatus(); renderMain(); renderSigninLeft(); });
-    }
   }
 
   function jobDone(job) {
@@ -1097,13 +1069,7 @@
                    : 'Originals are back in place. Send them to the PS5 to undo your edits.', upload: 'Save sent to the PS5.'}[job.kind];
     // the drafts of the saves put back go once more: a poll while the job ran seeded them from the edits saved until then
     if (job.kind === 'restore') dropDrafts(job.slotFile ? [job.slotFile] : (S.state?.slots || []).map(x => x.file));
-    if (job.kind === 'enc-open') {               // an encrypted save decrypted and open: on to editing it
-      passed('Save decrypted', 'Edit it, then encrypt it again for your PS5');
-      S.manualView = 'edit'; S.mainKey = '';
-    } else if (job.kind === 'enc-export') {
-      passed('Save encrypted', 'Download it, then copy it back over the original');
-      S.mainKey = '';
-    } else if (job.kind === 'patch' && S.state?.localEdit) {
+    if (job.kind === 'patch' && S.state?.localEdit) {
       if (pendingReturnAfterSave) { pendingReturnAfterSave = false; setTimeout(() => localFileAction('local-return'), 0); }
       else passed('Edits saved', 'Edits saved on this computer');
     } else if (job.kind === 'recover') {
@@ -1147,7 +1113,7 @@
   // ------------------------------------------------------------ header and route
   function renderFoot() {
     const st = S.state || {};
-    const connection = xboxUI() ? 'Runs on your own computer. Xbox saves are transferred through your Microsoft account’s cloud storage.' : 'Runs on your own computer. Your PS5 talks to it over your home network.';
+    const connection = 'Runs on your own computer. It talks to Garlic SaveMgr on your PS5 over your home network.';
     const note = $('#connection-note');
     if (note && note.dataset.source !== connection) { note.textContent = connection; note.dataset.source = connection; }
     $('#version').textContent = st.version ? 'Version ' + st.version : '';
@@ -1218,18 +1184,13 @@
   }
 
   function renderStatus() {
-    if (xboxUI()) { window.SGXboxFlow.renderStatus(statusEl); return; }
     const st = S.state || {};
     const c = st.console;
-    const net = st.network;
-    const g = st.garlic;
-    const sign = !g ? null : !g.signedIn ? ['wait', 'Not signed in to GarlicSaves'] : g.refused ? ['bad', 'GarlicSaves sign-in refused'] : ['ok', 'Signed in to GarlicSaves'];
     const html = st.localEdit ? [S.offline && !S.restarting ? '<span class="pill"><span class="dot bad"></span><b>Editor service not answering</b></span>' : '',
       '<span class="pill"><span class="dot ok"></span>Editing a file on this computer</span>'].join('') : [
       S.offline && !S.restarting ? '<span class="pill"><span class="dot bad"></span><b>Editor service not answering</b></span>' : '',
-      c ? `<span class="pill"><span class="dot ${st.paired ? 'ok' : 'wait'}"></span><b>${esc(c.name)}</b>${st.paired ? 'paired' : 'not paired'}</span>` : '<span class="pill"><span class="dot"></span>No PS5 selected</span>',
-      net?.ok ? '' : `<span class="pill"><span class="dot ${net ? 'bad' : 'wait'}"></span>${net ? 'Decryption service offline' : 'Checking the decryption service'}</span>`,   // said only when it isn't online: a calmer top bar
-      sign ? `<span class="pill"><span class="dot ${sign[0]}"></span>${sign[1]}</span>` : ''
+      c ? `<span class="pill"><span class="dot ${st.consoleStatus === 'ready' ? 'ok' : 'wait'}"></span><b>${esc(c.name)}</b>${st.consoleStatus === 'ready' ? 'connected' : 'not found'}</span>` : '<span class="pill"><span class="dot"></span>No PS5 selected</span>',
+
     ].join('');
     if (statusEl.dataset.html !== html) { statusEl.innerHTML = html; statusEl.dataset.html = html; }   // a live region: only real changes
   }
@@ -1241,12 +1202,10 @@
     $('#help-pill').setAttribute('aria-current', viewFor(st) === 'help' ? 'page' : 'false');
     const view = flowView(st);
     const steps = stepsOf(st);
-    if (xboxUI()) { window.SGXboxFlow.renderRoute(routeEl); placeSun(); mastArt(view); return; }
     const idx = steps.findIndex(x => x[0] === view);
     const html = steps.map(([id, name], i) => {
       const done = st.localEdit ? false            // a file open on its own went through none of the steps
-        : id === 'signin' ? !!(st.garlic?.signedIn && !st.garlic.refused)
-        : i < idx || (id === 'pair' && st.paired) || (id === 'connect' && st.console) || (id === 'download' && st.hasSession);
+        : i < idx || (id === 'connect' && st.console) || (id === 'download' && st.hasSession);
       return `<li><button class="step ${id === view ? 'current' : done ? 'done' : ''}" data-act="go" data-view="${id}" ${available(id, st) && !running() ? '' : 'disabled'} aria-current="${id === view ? 'step' : 'false'}"><span class="n">${i + 1}</span>${name}</button></li>`;
     }).join('');
     const ol = routeEl.querySelector('ol');
@@ -1473,35 +1432,25 @@
   function renderMain() {
     const st = S.state;
     const view = viewFor(st);
-    if (xboxUI() && !SIDE.includes(view) && (view !== 'edit' || !st.xboxCloud?.editorActive)) {
-      S.shownView = 'xbox-' + view; S.mainKey = '';
-      window.SGXboxFlow.renderInto(main);
-      return;
-    }
     const job = st.job || {};
     const s = slotOf(S.slot);
-    const key = view === 'help' ? 'help' : [view, view === 'credits' ? flowView(st) : '', st.console?.host, st.paired, st.pairingStatus, st.rememberPairing, st.hasSession, S.sig, st.readyToUpload,   // Help never changes, so its open answers stay open
+    const key = view === 'help' ? 'help' : [view, view === 'credits' ? flowView(st) : '', st.console?.host, st.consoleStatus, st.hasSession, S.sig, st.readyToUpload,
       view === 'edit' ? [S.slot, S.tab, job.kind === 'recover' && job.status === 'done', st.reuseSummary?.localGroup && st.reuseSummary.sourceDate, S.detail[S.slot] ? 1 : 0, S.stats[S.slot] ? 1 : 0, S.items[S.slot] ? 1 : 0, S.catalog ? 1 : 0, S.garage[S.slot] ? 1 : 0, s?.modified, JSON.stringify(s?.applied || null)].join(',') : '',
       view === 'connect' ? [S.searching, JSON.stringify(S.consoles)].join(',') : '',
       view === 'send' ? [st.backupReady, job.kind === 'upload' && job.stage === 'uploaded', (st.slots || []).map(x => x.modified).join(''),
         (st.users || []).map(u => u.id).join(' '), S.sendTo || ''].join(',') : '',
-      ['signin', 'pair', 'download'].includes(view) ? signinKey(st) : '',
-      ['pair', 'download', 'send'].includes(view) ? job.status === 'running' : ''].join('|');   // st3: the time hint moves into the job box while it runs
+      view === 'download' ? signinKey(st) : '',
+      ['download', 'send'].includes(view) ? job.status === 'running' : ''].join('|');   // st3: the time hint moves into the job box while it runs
     if (key === S.mainKey) return;
     const codeShown = !!main.querySelector('[data-signin-code]');
     const newView = view !== S.shownView;
     const had = main.contains(document.activeElement) && document.activeElement !== main ? focusKey(document.activeElement) : null;
     S.mainKey = key; S.shownView = view;
     const scroll = window.scrollY, inner = keepScrolls(), editor = view === 'edit' ? keepEditor(newView) : null;
-    main.innerHTML = (xboxUI() && view === 'edit' ? window.SGXboxFlow.editorNav() : '') + ({connect: viewConnect, signin: viewSignin, pair: viewPair, download: viewDownload, edit: viewEdit, send: viewSend, credits: viewCredits, help: viewHelp, usage: viewUsage})[view]();
-    if (xboxUI() && view === 'edit') main.insertAdjacentHTML('beforeend', window.SGXboxFlow.editorSend());
+    main.innerHTML = ({connect: viewConnect, download: viewDownload, edit: viewEdit, send: viewSend, credits: viewCredits, help: viewHelp, usage: viewUsage})[view]();
     const kept = editor ? editor() : false;      // the wardrobe editor: the same elements, patched (keepEditor), before anything mounts in it
     const recent = main.querySelector('[data-local-recent]');
     if (recent && !recent.closest('details:not([open])')) showRecent(recent);
-    const pendingDec = main.querySelector('[data-pending-decrypt]');
-    if (pendingDec) showPendingDecrypt(pendingDec);
-    const fwBox = main.querySelector('[data-fw-check]');
-    if (fwBox) showFirewall(fwBox);
     if (main.querySelector('[data-cloud-check]')) cloudMount();      // Check my saves for cloud problems (cloudcheck.py)
     if (main.querySelector('[data-wd-check]')) wdcMount();           // an earlier clothing edit missing from this download (wardrobecheck.py)
     if (newView && motionOK()) { main.classList.remove('is-entering'); void main.offsetWidth; main.classList.add('is-entering'); }   // a new screen rises in
@@ -1525,34 +1474,7 @@
     if (!codeShown && main.querySelector('[data-signin-code]')) main.querySelector('[data-signin-open]')?.focus();   // the code came: next, open GarlicSaves
   }
 
-  window.SGPlatformChoice.setRefresh(() => {      // "Choose your console" opens the choice on Connect; PS5 goes on where it was
-    S.manualView = window.SGPlatformChoice.needsChoice() ? 'connect' : null; S.mainKey = ''; S.shownView = null;
-    renderStatus(); renderRoute(); renderMain(); renderPending();
-  });
-  window.SGXboxFlow.bind({
-    refresh: () => { S.manualView = null; S.mainKey = ''; renderStatus(); renderRoute(); renderMain(); renderPending(); },
-    request: api,
-    // Open a save from this computer on the Xbox Operations step (1.52.0): a folder goes up as one zip, as in the PS5
-    // flow's Open a save file, and the platform and file errors read as they do there
-    zipFolder: files => folderZip(files),
-    errText: code => code ? platErr(code) : '',
-    // edits not saved yet in the Xbox editor: Send to Xbox saves them first (save below), so there is something to send
-    hasDrafts: () => !!S.state && dirtySlots(S.state).length > 0,
-    save: async () => {
-      if (running()) throw new Error(T('Wait for the current operation to finish.'));
-      const items = dirtySlots(S.state).map(s => ({slot: s.file, ...draftList(draftOf(s.file))}));
-      if (!items.length) return;
-      await api('/api/patch-many', {selectionId: S.state.selectionId, items});
-      while (true) {
-        await new Promise(r => setTimeout(r, 250));
-        const st = await api('/api/state');
-        if (st.job.status === 'running') continue;
-        if (st.job.status !== 'done') throw new Error(T(ERR[st.job.error?.code] || ERR.internal));
-        return;
-      }
-    }
-  });
-  Object.assign(ERR, window.SGXboxFlow.errors);
+
 
   // a selector that finds the same control again after a re-render: its id, or its action and the data it acts on
   function focusKey(el) {
@@ -1563,11 +1485,7 @@
   }
 
   // what the sign-in step (and the callouts on Pair and Download) show; the countdown is renderSigninLeft's
-  const signinKey = st => {
-    const g = st.garlic || {}, s = g.signin || {};
-    return [g.signedIn, g.username, g.stored, g.devKey, g.refused, s.status, s.code, s.link, s.error, s.http, S.signinFor, st.console?.host, st.paired, st.hasSession,
-      st.backupService?.available, st.backupService?.on].join(',');
-  };
+  const signinKey = st => [st.console?.host, st.consoleStatus, st.hasSession, st.consoleUrl].join(',');
 
   const jobBox = kinds => `<div data-job="${kinds}"></div>`;
 
@@ -1622,7 +1540,6 @@
             <label class="btn small file-btn">${ic('upload')}<span>Choose a folder</span><input type="file" webkitdirectory data-local-folder ${busy}></label></div>
           <p class="vh" role="status" data-plat-live></p></div>
         <div class="fp-found" data-found>${foundBox()}</div>
-        ${encPick(busy)}
         <div data-pick-msg>${pickNote()}</div>
         ${platGuides()}
       </section>`;
@@ -1750,7 +1667,6 @@
   // (pull request #120), which works only where SGPlatformChoice.isSupported(): Windows, on the PC itself.
   const PLAT = {ps5: 'PS5', xbox: 'Xbox Series', victory: 'VIctory', whiplash: 'Whiplash'};
   const XBOX_FORMAT = ['xbox', 'victory', 'whiplash'];
-  const XBOX_TOOL = 'https://github.com/ardax12/xbox-cloud-save-downloader';
   const KEYS_REPO = 'https://github.com/alfizari/GTA-6-Save-decrypt';
   const STORY_SLOTS = [...Array.from({length: 15}, (_, i) => 'SARC' + String(i).padStart(4, '0')), 'SARC0015'];
   const otherPlatform = p => !!p && p !== 'ps5';
@@ -1766,17 +1682,10 @@
       profile: platform === 'whiplash' ? 'A zip of Whiplash saves' : 'A zip of VIctory saves',
       asav: platform === 'ps5' ? 'A PS5 save container' : platform === 'xbox' ? 'An Xbox save file' : 'A save file of a slot folder'}[kind] || 'Save files';
   }
-  // the way back onto an Xbox, as it is for this page: on Windows (on the PC itself) the experimental Xbox cloud transfer,
-  // elsewhere only a pointer to it
-  const XBOX_BACK_HERE = 'To send an edited save back to your Xbox, use the experimental Xbox cloud transfer on this PC: on the Connect step, click Choose your console, then Xbox Series X|S.';
-  const XBOX_BACK_ELSEWHERE = 'Saves can go back onto an Xbox console only with the experimental Xbox cloud transfer, which works only in Save Garage on Windows, on the PC itself. Xbox cloud storage refuses uploads from other apps.';
-  const xboxBackHere = () => window.SGPlatformChoice?.isSupported() === true;
-  const xboxBack = () => xboxBackHere()
-    ? 'These files can’t go onto an Xbox console by themselves, because Xbox cloud storage refuses uploads from other apps. ' + XBOX_BACK_HERE
-    : XBOX_BACK_ELSEWHERE;
-  const xboxOneWay = () => xboxBackHere()
-    ? 'From an Xbox to a PS5 is one way here, because Xbox cloud storage refuses uploads from other apps. ' + XBOX_BACK_HERE
-    : XBOX_BACK_ELSEWHERE + ' So here, from an Xbox to a PS5 is one way.';
+  // Xbox saves stay files on this computer: Save Garage writes them in the Xbox format, and has no cloud connection
+  const XBOX_BACK = 'Save Garage writes these saves in the Xbox format, as files on this computer. It can’t upload to Xbox cloud storage, so put them on your console with the tool you use to copy saves.';
+  const xboxBack = () => XBOX_BACK;
+  const xboxOneWay = () => XBOX_BACK + ' So here, from an Xbox to a PS5 is one way.';
 
   // what /api/platform/status says: whether the key file is set up, and how big an upload may be
   let platStatus = null, platAsked = false;
@@ -1835,7 +1744,6 @@
     if (running()) return;
     pickSay(null);
     // an encrypted image as it came off the PS5 (sdimg_...): the encrypted save's own way in, which decrypts it first
-    if (ENC_IMAGE.test(String(name || '').split('/').pop())) { S.sendIntent = false; encFile(blob, name); return; }
     if (!blob || !blob.size || blob.size > platMax()) { S.found = {error: blob?.size ? 'platform_too_big' : 'platform_no_saves'}; platRedraw(); platFocus('[data-found] .pb-card'); return; }
     S.found = {busy: 'read'}; platRedraw(); platSay('Reading the file…');
     try {
@@ -1972,8 +1880,7 @@
     const xbox = from === 'xbox';
     const steps = [
       xbox && ['get', 'Download your Xbox cloud save', ['On the Xbox, play GTA VI, then go back to the Home screen so your save goes to the cloud.',
-        'Then download it on a computer with a read-only tool, such as the one below. You sign in on Microsoft’s own page, and Save Garage never sees your Microsoft account.'],
-        `<a href="${XBOX_TOOL}" target="_blank" rel="noopener noreferrer" data-no-i18n>ardax12/xbox-cloud-save-downloader${ic('external', 1)}</a>`],
+        'Then download it on a computer with a read-only tool, such as ardax12/xbox-cloud-save-downloader. You sign in on Microsoft’s own page, and Save Garage never sees your Microsoft account.']],
       ['open', 'Open the save here', [xbox ? 'Choose a folder, then the folder the tool made for GTA VI, and choose the save. Edit it if you like, and save your edits.'
         : 'Choose its file, folder or zip, and choose the save. Edit it if you like, and save your edits.']],
       ['pick', 'Choose the PS5 save it replaces', ['Connect to your PS5 and download from it, then choose the save your file replaces. It keeps that save’s mission title on the PS5.']],
@@ -2157,7 +2064,7 @@
   // if an edited file is waiting for the PS5 and this download has the exact matching save slot, pack it at once so
   // the player goes straight to Send back (another platform, a different slot, or not signed in/paired stops to choose)
   function autoPackReturn(st) {
-    if (!returnFile || !st?.hasSession || !st.paired || mustSignIn(st) || running() || otherPlatform(returnFrom)) return false;
+    if (!returnFile || !st?.hasSession || !st.console || running() || otherPlatform(returnFrom)) return false;
     const exact = (st.slots || []).find(x => x.inner === returnFile.name);
     if (!exact) return false;
     recoverIntoSlot(returnFile, exact, st.selectionId);
@@ -2197,7 +2104,7 @@
           if (re?.found && re.state) next = re.state;
         } catch { /* fall back to Find your PS5 */ }
       }
-      S.manualView = next.hasSession && next.paired && !mustSignIn(next) ? 'edit' : null; S.mainKey = '';
+      S.manualView = next.hasSession ? 'edit' : null; S.mainKey = '';
       onState(next);
       if (action === 'local-return') {
         window.scrollTo({top: 0});
@@ -2217,9 +2124,8 @@
       <div class="lf-body">
       ${at ? `<p class="detail lf-from"><span>${kindText(p.kind, src)}</span>${p.fileName ? ` <span class="fn" data-no-i18n>${esc(p.fileName)}</span>` : ''}</p>` : ''}
       <p class="detail">${otherPlatform(src) ? 'You’re editing a copy on this computer. Save your edits, then choose where you’ll play it.' : 'You’re editing a decrypted copy, without the PS5.'}</p>
-      ${S.state.encrypted ? `${encPanel(s)}<details class="other-save" data-keep="encOther" ${S.keep.encOther ? 'open' : ''}><summary>${ic('chevron-down')}Other ways to use this save</summary>` : ''}
       <fieldset class="plat-dest"><legend>Where you’ll play it</legend><div class="plat-picks">${['ps5', ...XBOX_FORMAT].map(d => destPick('local', d, platState('local').dest)).join('')}</div></fieldset>
-      <div class="plat-out" data-plat-out="local">${destBody('local')}</div>${S.state.encrypted ? '</details>' : ''}
+      <div class="plat-out" data-plat-out="local">${destBody('local')}</div>
       <div class="row"><button class="btn quiet" data-act="local-close">Close the file</button></div>
       <div data-pick-msg>${pickNote()}</div></div></details></section>`;
   };
@@ -2231,115 +2137,6 @@
   // computer, the enc-open job; /api/local-enc/export encrypts the saved edits again for the account in its param.sfo,
   // the enc-export job, and /api/local-enc/download gives the image, under its own name, to copy back over the original
   // with the game closed. Nothing goes to the PS5 from here.
-  const ENC_IMAGE = /^sdimg_(SAVEDATASARC[0-9]{4}|sce_sdmemory)$/;
-  const ENC_MAX = 192 * 1048576;                      // encsave.MAX_UPLOAD: a zip of a whole title folder
-  const encName = n => n === 'sdimg_sce_sdmemory' ? 'Autosave' : slotLabel(n.replace('sdimg_SAVEDATA', ''));
-  // what the picker holds: busy ('read' or 'open'), an error code, the saves to choose from (a zip's: id; a folder's:
-  // files, not sent yet), and on the Edit step the account typed for the save open now (sel)
-  const encState = () => S.enc || (S.enc = {busy: null, error: null, saves: null, id: null, files: null, account: null, sel: null});
-  function encPick(busy) {
-    const st = S.state;
-    return `<div class="file-pick enc-pick"><span class="porthole" aria-hidden="true">${ic('lock')}</span>
-        <div class="fp-text"><strong>Jailbroken PS5 or no Data Transfer? Open an encrypted save</strong>
-          <p>${riskTag('experimental')}</p>
-          <p class="note">For a PS5 that can’t pair or use Data Transfer. Save Garage decrypts the save with your GarlicSaves sign-in, and encrypts it again for the same PS5 user when you’re done.</p>
-          <ol class="how plat-steps enc-steps">
-            <li><strong>With FTP, copy the save off the PS5. It is in this folder:</strong><span class="path" data-no-i18n>/user/home/&lt;user&gt;/savedata_prospero/&lt;TITLE&gt;/</span></li>
-            <li><strong>Choose it here, then edit it.</strong></li>
-            <li><strong>Download the encrypted file.</strong></li>
-            <li><strong>Close the game, then copy the file back over the original with FTP, under the same name.</strong></li>
-            <li><strong>Load it from Load Game, or with Continue for the Autosave.</strong></li></ol>
-          <p class="note"><span>Manual saves:</span> <span class="fn" data-no-i18n>sdimg_SAVEDATASARC0000 … sdimg_SAVEDATASARC0014</span></p>
-          <p class="note"><span>Autosave:</span> <span class="fn" data-no-i18n>sdimg_sce_sdmemory</span></p>
-          ${st.encryptedCrypto ? '' : `<div class="callout signin-first"><span>Decrypting and encrypting the save needs your GarlicSaves sign-in. Nothing is sent to your PS5.</span><button class="btn small primary" type="button" data-act="signin" data-back="">${ic('sign-in', 1)}Sign in to GarlicSaves</button></div>`}</div>
-        <div class="row fp-acts"><label class="btn small file-btn">${ic('upload')}<span>Choose the encrypted file</span><input type="file" data-enc-open ${busy}></label>
-          <label class="btn small file-btn">${ic('upload')}<span>Choose the save folder</span><input type="file" webkitdirectory data-enc-folder ${busy}></label></div>
-        <div class="fp-slots" data-enc-box>${encBox()}</div>
-        <div class="fp-slots">${jobBox('enc-open')}</div></div>`;
-  }
-  function encBox() {
-    const E = encState(), off = running() || E.busy ? 'disabled' : '';
-    if (E.busy) return `<p class="loading" role="status">${E.busy === 'open' ? 'Starting the decryption…' : 'Reading the file…'}</p>`;
-    const err = E.error ? problemCard(E.error, {level: 3, ctx: {kind: 'enc-open'}}) : '';
-    const pick = E.saves && E.saves.length > 1 ? `<p class="note">Choose the save to open.</p><div class="row">${E.saves.map(x => `<button class="btn small" type="button" data-act="enc-pick" data-name="${esc(x.name)}" ${off}>${esc(T(encName(x.name)))}</button>`).join('')}</div>` : '';
-    return err + pick;
-  }
-  function encRedraw() { for (const el of $$('[data-enc-box]')) swap(el, encBox()); }
-  // one file: it goes up and, when it is one save, starts decrypting; a zip may hold several to choose from
-  async function encFile(blob, name) {
-    if (running()) return;
-    if (dirtySlots(S.state).length && !confirm(T('Open another save? Edits you haven’t saved here are lost.'))) return;
-    const E = encState();
-    Object.assign(E, {error: null, saves: null, id: null, files: null});
-    if (!S.state.encryptedCrypto) E.error = 'not_signed_in';
-    else if (!blob || !blob.size || blob.size > ENC_MAX) E.error = blob?.size ? 'enc_too_big' : 'enc_none';
-    if (E.error) { encRedraw(); platFocus('[data-enc-box] .pb-card'); return; }
-    E.busy = 'read'; encRedraw();
-    try {
-      const info = await api('/api/local-enc/inspect?' + new URLSearchParams({name}), blob);
-      E.id = info.id; E.saves = info.saves || [];
-      if (E.saves.length === 1) { E.busy = null; return encOpen(E.saves[0].name); }
-    } catch (e) { E.error = e.code || 'request_failed'; }
-    E.busy = null; encRedraw();
-    platFocus(E.error ? '[data-enc-box] .pb-card' : '[data-enc-box] [data-act="enc-pick"]');
-  }
-  // a folder (the title folder, or the whole savedata_prospero): only its story save images, chosen here before one goes up
-  function encFolder(files) {
-    const E = encState(), found = {};
-    Object.assign(E, {error: null, saves: null, id: null, files: null});
-    for (const f of files) if (ENC_IMAGE.test(f.name) && !found[f.name]) found[f.name] = f;
-    const names = Object.keys(found).sort((a, b) => (a === 'sdimg_sce_sdmemory') - (b === 'sdimg_sce_sdmemory') || (a < b ? -1 : a > b ? 1 : 0));
-    if (names.length === 1) return encFile(found[names[0]], names[0]);
-    if (!names.length) E.error = 'enc_none'; else { E.files = found; E.saves = names.map(name => ({name})); }
-    encRedraw();
-    platFocus(E.error ? '[data-enc-box] .pb-card' : '[data-enc-box] [data-act="enc-pick"]');
-  }
-  async function encOpen(name) {
-    const E = encState();
-    if (E.files) { const f = E.files[name]; E.files = null; if (f) encFile(f, name); return; }
-    if (!E.id || running()) return;
-    E.busy = 'open'; E.error = null; encRedraw();
-    try { await api('/api/local-enc/open', {id: E.id, name}); E.saves = null; } catch (e) { E.error = e.code || 'request_failed'; }
-    E.busy = null; encRedraw();
-  }
-  // an image that isn't the size its param.sfo declares, in a way Save Garage doesn't repair (engine/encsave.py
-  // check_allocation_result; CE-100028-1, found by someasshole): sent anyway, with this warning
-  const CLOUD_RISK = 'This save’s image isn’t the size its param.sfo declares. It loads on the PS5, but a PS Plus cloud copy of it may fail to download (CE-100028-1). Keep the original save as your backup.';
-  // the Edit step of a save opened from an encrypted image: the account it is encrypted for, and its export
-  function encPanel(s) {
-    const st = S.state, e = st.encrypted, E = encState(), x = e.export;
-    if (E.sel !== st.selectionId) { E.sel = st.selectionId; E.account = null; }
-    const acct = E.account ?? e.account ?? '', ok = /^[0-9a-fA-F]{16}$/.test(acct.trim()), busy = running();
-    return `<div class="enc-out">
-      <div class="lf-head"><h3>Back to your PS5, encrypted</h3>${riskTag('experimental')}</div>
-      <p class="detail">Save your edits, then encrypt the save again. It comes out as a file with the same name and size as the one you opened, to copy back over the original.</p>
-      <label class="plat-slot enc-acct"><span>PS5 account ID</span>
-        <input class="ip" id="enc-acct" type="text" maxlength="16" spellcheck="false" autocomplete="off" autocapitalize="off" value="${esc(acct)}" data-enc-account ${busy ? 'disabled' : ''}></label>
-      <p class="note">${e.account === '0000000000000000' ? 'From the save’s param.sfo. All zeros is a PS5 user that was never signed in to PSN, which is usual on a jailbroken PS5, and right for it.' : 'From the save’s param.sfo.'} Change it only to sign the save for another PS5 user: 16 hex digits, in the order param.sfo keeps them.</p>
-      <p class="note" data-enc-bad ${ok ? 'hidden' : ''}>An account ID is 16 hex digits, 0 to 9 and A to F.</p>
-      ${dirty(s) ? '<p class="note">Save your edits first: the encrypted file takes the save as it was last saved.</p>' : ''}
-      ${st.encryptedCrypto ? '' : `<div class="callout signin-first"><span>${esc(ERR.not_signed_in)}</span><button class="btn small primary" type="button" data-act="signin" data-back="edit">${ic('sign-in', 1)}Sign in to GarlicSaves</button></div>`}
-      <div class="row"><button class="btn${dirty(s) || x?.upToDate ? '' : ' primary'}" type="button" data-act="enc-export" ${busy || !ok || !st.encryptedCrypto ? 'disabled' : ''}>${ic('lock')}Encrypt the save</button></div>
-      ${jobBox('enc-export')}
-      ${x ? encDone(x, st) : ''}</div>`;
-  }
-  const encDone = (x, st) => `<div class="callout${x.upToDate ? ' info' : ''} enc-done">
-      ${x.upToDate ? '' : '<p><strong>Your saved edits changed since this file was made. Encrypt the save again.</strong></p>'}
-      <p><span>Encrypted for this PS5 account ID:</span> <span class="fn" data-no-i18n>${esc(x.account)}</span></p>
-      ${x.cloudRisk ? `<p class="note cloud-risk">${esc(CLOUD_RISK)}</p>` : ''}
-      <div class="row"><a class="btn${x.upToDate ? ' primary' : ''}" href="/api/local-enc/download?${new URLSearchParams({selectionId: st.selectionId})}" download="${esc(x.name)}">${ic('download')}Download the encrypted file</a></div>
-      <ol class="how plat-steps enc-steps"><li><strong>Close GTA VI on the PS5.</strong></li>
-        <li><strong>With FTP, copy the file into the save’s folder on the PS5, over the original with the same name:</strong><span class="path" data-no-i18n>${esc(x.name)}</span></li>
-        <li><strong>Start the game and load the save from Load Game, or with Continue for the Autosave.</strong></li></ol>
-      <p class="note">Keep a copy of the original file until the game has loaded the edited save.</p></div>`;
-  function encExport() {
-    const st = S.state, s = slotOf(S.slot), E = encState();
-    if (running() || !st.encrypted || !s) return;
-    if (dirty(s) && !confirm(T('Edits you haven’t saved yet are left out. Go on?'))) return;
-    const acct = (E.account ?? st.encrypted.account ?? '').trim();
-    act('/api/local-enc/export', {selectionId: st.selectionId, account: acct.toLowerCase() === st.encrypted.account ? null : acct});
-  }
-  // the open download's Edit step while an edited file waits to go into one of its saves
   function returnPanel(s) {
     const target = slotOf(returnTarget), cross = !!target && (returnFile.name === 'memory.dat') !== (target.inner === 'memory.dat');
     const first = !editCount(draftOf(s.file), s.file) && !s.modified;      // else the bar's Save or Go to send back is the one
@@ -2356,33 +2153,33 @@
   }
 
   function viewConnect() {
-    if (window.SGPlatformChoice.needsChoice()) return window.SGPlatformChoice.platformChoiceHTML();
-    return (window.SGPlatformChoice.isSupported() ? '<div class="sgpm-return-row"><button class="btn quiet sgpm-return" type="button" data-sgpm-choice="reset">Choose your console</button></div>' : '') + viewPSConnect();
+    return viewPSConnect();
   }
 
   function viewPSConnect() {
     const list = S.consoles, found = !!list?.length;
     return `
       <section class="title-card st3-head">${stepChip('connect', S.state)}<h1>Find your PS5</h1>
-        <p>Save Garage talks to your PS5 over your home network, so it finds it first.</p></section>
+        <p>Save Garage talks to <strong>Garlic SaveMgr</strong>, the save manager running on your PS5, over your home network.</p></section>
       <div class="stack st3-body">
         ${returnFile ? returnNote() : ''}
-        ${st3Ready(['The PS5 is on and shows its home screen.', 'The PS5 and this computer are on the same home network.'])}
+        ${st3Ready(['Garlic SaveMgr is running on the PS5 (send garlic-savemgr.elf to the console, as its README says).', 'The PS5 and this computer are on the same home network.'])}
         <div class="find st3-go">
           <button class="btn ${found ? '' : 'primary'}" data-act="discover" ${S.searching ? 'disabled aria-busy="true"' : ''}>${ic(S.searching ? 'spinner' : 'search')}${S.searching ? 'Searching…' : 'Find my PS5'}</button>
         </div>
         ${S.searching ? st3Time('This takes a few seconds.') : ''}
         ${list ? (list.length ? `<div class="fields st3-found">${list.map(c => `
-          <div class="field"><div class="name">${esc(c.name)}<span class="help">${esc(c.host)}, system software ${esc(fw(c.firmware))}</span></div>
-          <div class="inputs"><button class="btn primary small" data-act="pick" data-host="${esc(c.host)}">${ic('console')}Use this PS5</button></div></div>`).join('')}</div>`
-          : empty('No PS5 answered. Check it is on and on the same network, or type its IP address.', 'console')) : ''}
+          <div class="field"><div class="name">${esc(c.name)}<span class="help">${esc(c.host)}${c.gtaSaves ? ` &middot; ${c.gtaSaves} GTA VI saves` : ''}</span></div>
+          <div class="inputs"><button class="btn primary small" data-act="pick" data-host="${esc(c.url)}">${ic('console')}Use this PS5</button></div></div>`).join('')}</div>`
+          : empty('No PS5 answered. Check Garlic SaveMgr is running and both are on the same network, or type its address.', 'console')) : ''}
         ${jobBox('connect')}
-        ${list && !list.length ? '<div data-fw-check></div>' : ''}
-        <details class="other-save adv st3-fold" data-keep="ipFold" ${list && !list.length || S.keep.ipFold ? 'open' : ''}><summary>${ic('chevron-down')}Type the PS5’s IP address instead</summary>
-          <div class="adv-body"><form data-form="ip" class="st3-ip"><label class="note" for="ip">Or type its IP address</label>
-            <input id="ip" class="ip" inputmode="decimal" autocomplete="off" placeholder="192.168.1.50">
+        <details class="other-save adv st3-fold" data-keep="ipFold" ${list && !list.length || S.keep.ipFold ? 'open' : ''}><summary>${ic('chevron-down')}Type the PS5’s address instead</summary>
+          <div class="adv-body"><form data-form="ip" class="st3-ip"><label class="note" for="ip">Garlic SaveMgr’s address</label>
+            <input id="ip" class="ip" inputmode="url" autocomplete="off" placeholder="http://192.168.1.50:8082">
             <button class="btn" type="submit">Use this address</button></form>
-            <p class="note">The PS5 shows its IP address here:</p>${st3Menu(['Settings', 'Network', 'Connection Status', 'View Connection Status'])}</div></details>
+            <p class="note">It is the address Garlic SaveMgr shows: your PS5’s IP address, on port 8082.</p></div></details>
+        <details class="other-save adv st3-fold" data-keep="keys" ${S.keep.keys ? 'open' : ''}><summary>${ic('chevron-down')}The key file (needed to read and write the game’s saves)</summary>
+          <div class="adv-body" data-keys>${keysBody()}</div></details>
         ${returnFile ? '' : `<div class="st3-other"><p class="st3-other-h">No PS5 with you, or a save from somewhere else?</p><div class="row">${localButton()}</div>${localFold()}</div>`}
       </div>
       <details class="caps" data-keep="caps" ${S.keep.caps ? 'open' : ''}><summary><h2 id="caps-h">What you can change</h2>${ic('chevron-down')}</summary>
@@ -2464,13 +2261,6 @@
   // Save Garage's backup service (state.backupService): official builds only. When GarlicSaves can't decrypt, encrypt
   // or re-sign a save, or is slow to start the job (1.51.0: 15 s queued while the relay is free), savegarage.dev's relay
   // does it too on the maintainer's console, and the first good result is used. On by default; saved in config.json.
-  function backupToggle(st) {
-    const b = st.backupService;
-    if (!b?.available) return '';
-    return `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-act="backup-service" aria-describedby="backup-service-help" ${b.on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Use Save Garage’s backup service if GarlicSaves is down or slow</label>
-        <p class="note" id="backup-service-help">When GarlicSaves can’t decrypt, encrypt or re-sign a save, or is slow to start it, Save Garage’s own service at savegarage.dev does it too, and the first good result is used. The save and its PSN account ID go there over HTTPS, are processed in memory and aren’t stored. When GarlicSaves’ key service can’t be reached or is slow, it also gives the transfer keys for pairing, downloading and sending back, which sends no save.</p></div>`;
-  }
-
   // an experimental part of a tab, folded like More guns: open while something in it is picked, or when it was left open
   const expFold = (key, title, picked, body) => `<details class="plat-more exp-fold" data-keep="${key}" ${picked || S.keep[key] ? 'open' : ''}><summary><span class="pm-text"><span>${title}</span>${riskTag('experimental')}</span></summary>
       <div class="plat-more-body">${body}</div></details>`;
@@ -2478,263 +2268,23 @@
   // it was left open (kept in this browser, S.keep)
   const advanced = (key, on, body, title = 'Advanced options') => `<details class="other-save adv" data-keep="${key}" ${on || S.keep[key] ? 'open' : ''}><summary>${ic('chevron-down')}${title}</summary><div class="adv-body">${body}</div></details>`;
 
-  // ---- signing in to GarlicSaves (state.garlic): the code to enter on GarlicSaves, the wait, the result
-  function viewSignin() {
-    const st = S.state, g = st.garlic || {}, s = g.signin || {};
-    const chip = `${stepChip('signin', st)}`;
-    const busy = s.status === 'starting' || s.status === 'waiting';
-    const err = s.status === 'error' ? `<div class="pb-host" data-pb-key="${esc('signin|' + s.error + '|' + (s.at || s.code || ''))}">${problemCard({code: 'signin_' + (s.error || 'internal'), detail: Number.isInteger(s.http) ? 'HTTP ' + s.http : ''},
-      {ctx: {kind: 'signin', errText: () => signinError(s)}})}</div>` : '';
-    if (g.signedIn && !busy) {
-      return `
-      <section class="title-card st3-head">${chip}<h1>Signed in to GarlicSaves</h1>
-        ${g.username ? `<p>GarlicSaves account: <strong data-no-i18n>${esc(g.username)}</strong></p>` : ''}
-        <p>Save Garage needs your sign-in to pair, download, save edits and send saves back.</p></section>
-      <div class="stack st3-body">
-        ${g.refused ? `<div class="pb-host" data-pb-key="signin-refused">${problemCard('key_disabled', {ctx: {kind: 'signin'}, noFix: true})}</div>` : `<p class="st3-done">${ic('check-circle')}<span>You’re signed in. Nothing more to do here.</span></p>`}
-        ${err}
-        <div class="row st3-go">${g.refused ? `<button class="btn primary" data-act="signin">${ic('sign-in', 1)}Sign in again</button>` : `<button class="btn primary" data-act="signin-done">Continue${ic('arrow-right', 1)}</button>`}
-          ${g.stored ? `<button class="btn" data-act="signout" ${running() ? 'disabled' : ''}>Sign out</button>` : ''}</div>
-        ${g.stored ? '<p class="note">Signing out only forgets the key on this computer.</p>' : ''}
-        ${st.backupService?.available ? advanced('signinAdvanced', false, backupToggle(st)) : ''}
-        ${jobBox('signin')}
-      </div>`;
-    }
-    const link = webLink(s.link);
-    const waiting = s.status === 'waiting' && s.code ? `
-        <div class="panel signin-code" data-signin-code>
-          <div class="lbl">Enter this code on GarlicSaves</div>
-          <div class="code" data-no-i18n>${esc(s.code)}</div>
-          ${link ? `<a class="btn primary" data-signin-open href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open GarlicSaves${ic('external', 1)}</a>
-          <p class="note">To use another device, open this address there: <span class="addr" data-no-i18n>${esc(link)}</span></p>` : ''}
-        </div>` : '';
-    return `
-      <section class="title-card st3-head">${chip}<h1>Sign in to GarlicSaves</h1>
-        <p>Save Garage opens and locks your saves through GarlicSaves, which needs your own account. You do this once on this computer.</p></section>
-      <div class="stack st3-body">
-        ${S.signinFor && !busy ? `<div class="callout">${esc(ERR.not_signed_in)}</div>` : ''}
-        ${err}
-        ${busy ? '' : st3Ready(['This computer is connected to the internet.', 'You can open a web page on this computer or on your phone.'])}
-        ${busy ? `${waiting}
-        <div class="job" role="status"><div class="stage">${s.status === 'waiting' ? 'Waiting for you to approve the sign-in on GarlicSaves' : 'Asking GarlicSaves for a sign-in code…'}</div>
-          ${s.status === 'waiting' ? '<div class="detail" data-signin-left></div>' : ''}
-          <div class="bar"><span></span></div>
-          <div class="row"><button class="link" data-act="signin-cancel">Cancel</button></div></div>` : `
-        <div class="st3-steps"><ol class="how">
-          <li><strong>Click Sign in to GarlicSaves below.</strong><span class="path">Save Garage asks GarlicSaves for a code.</span></li>
-          <li><strong>Open the GarlicSaves page, sign in and enter the code.</strong><span class="path">You can open it on this computer or on your phone.</span></li>
-          <li><strong>Come back here.</strong><span class="path">Save Garage carries on by itself once you have approved the sign-in.</span></li>
-        </ol></div>
-        ${st3Trap('Keep this page open while you sign in.')}
-        <div class="row st3-go"><button class="btn primary" data-act="signin">${ic('sign-in', 1)}Sign in to GarlicSaves</button></div>`}
-        ${jobBox('signin')}
-        <details class="other-save adv st3-fold" data-keep="signinKey" ${S.keep.signinKey ? 'open' : ''}><summary>${ic('chevron-down')}Where your sign-in is kept</summary>
-          <div class="adv-body"><p class="note">GarlicSaves gives Save Garage on this computer a key of its own. Save Garage keeps it in its data folder, readable only by you, and sends it only to GarlicSaves. It never appears on this page.</p></div></details>
-      </div>`;
-  }
-
-  // the minutes left to enter the code, updated in place (the page polls every second)
-  function renderSigninLeft() {
-    const el = $('[data-signin-left]'), s = S.state?.garlic?.signin;
-    if (!el || !s) return;
-    const t = s.expiresIn != null ? `The code expires in ${Math.max(1, Math.ceil(s.expiresIn / 60))} min.` : '';
-    if (el.dataset.en !== t) { el.textContent = t; el.dataset.en = t; }
-  }
-
-  // on a step whose task goes through GarlicSaves, while not signed in: why, and the way to sign in
-  const signinFirst = back => mustSignIn(S.state)
-    ? `<div class="callout signin-first"><span>${esc(ERR.not_signed_in)}</span><button class="btn small primary" data-act="signin" data-back="${back}">${ic('sign-in', 1)}Sign in to GarlicSaves</button></div>` : '';
-
-  function viewPair() {
-    const st = S.state, prev = st.pairingStatus === 'previous', keep = st.rememberPairing !== false;
-    const ready = ['The PS5 is on and shows its home screen.', 'The PS5 and this computer are on the same home network.'];
-    if (IS_WIN) ready.push('Windows calls this network Private, not Public.');
-    return `
-      <section class="title-card st3-head">${stepChip('pair', st)}<h1>Pair your PS5</h1>
-        <p>${keep ? 'You only do this once for each PS5.' : 'Pairing is kept for this session only.'} Pairing lets your PS5 and this computer swap saves.</p></section>
-      <div class="stack st3-body">
-        ${returnFile && (!S.state.hasSession || !S.state.paired) ? returnNote() : ''}
-        ${signinFirst('pair')}
-        ${prev ? '<div class="callout">This PS5 was paired on an earlier system software version. Pair it again for the new version.</div>' : ''}
-        ${st3Ready(ready)}
-        <div class="st3-steps"><ol class="how">
-          <li><strong>Click Start pairing below.</strong></li>
-          <li><strong>On the PS5, open Data Transfer.</strong>${st3Screen(st3Menu(PS5_MENU_TRANSFER))}</li>
-          <li><strong>Pick “Save Garage Pairing” from the list.</strong>${st3Screen(st3Pick('Save Garage Pairing'))}
-            ${st3Trap('The PS5 then says it can’t transfer data. That’s expected: the pairing has already happened.', 'tested')}</li>
-        </ol></div>
-        <div class="row st3-go">
-          <button class="btn primary" data-act="pair" ${running() ? 'disabled' : ''}>${ic('pair')}Start pairing</button>
-          ${st.paired ? `<button class="btn quiet" data-act="pair-forget" ${running() ? 'disabled' : ''}>Forget pairing</button>` : ''}
-        </div>
-        ${running() ? '' : st3Time(JOB_TIME.pair)}
-        ${st3Trap(`<span>Save Garage Pairing isn’t in the list?</span> ${helpLink('connect', 'not-listed', 'Check the firewall and network')}`)}
-        <div data-fw-check></div>
-        ${jobBox('pair')}
-        ${advanced('pairAdvanced', !keep, `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-pair-remember aria-describedby="pair-remember-help" ${keep ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Remember pairing across restarts</label>
-          <p class="help" id="pair-remember-help">When off, pairing is kept only until Save Garage closes.</p></div>`)}
-      </div>`;
-  }
-
-  // Windows Firewall and pairing (1.52.0, winfirewall.py): players hit CE-112025-1 ("can't find your other console") when
-  // Windows has no inbound rule for Save Garage. On the Pair step (and on Connect when no PS5 answered), Windows only: a
-  // missing or blocking rule for TCP 1004-1005 and UDP 1006 on the Private profile, a Public network, and a third-party
-  // firewall. The button adds the two rules elevated, only when clicked: Windows shows its UAC prompt. Read once a page.
-  // 1.53.0: a block rule is named as wf.msc shows it (often a broad one: any program, any port, so wf.msc lists nothing
-  // under Python), with the steps to turn it off by hand and a button that turns off exactly those rules, elevated, never
-  // deleting them; group-policy rules are left to the administrator. On a Public network the player can choose to have the
-  // rules cover Public networks too (off by default). A known third-party firewall gets one line on where to allow it.
-  const FW = {data: null, asked: false, busy: false, result: null, publicToo: false};
-  const IS_WIN = /win/i.test(navigator.userAgentData?.platform || navigator.platform || '');
-  const FW_VENDOR = {
-    avast: 'Open Avast, then Menu, Settings, Protection, Firewall. Under Application rules, allow Save Garage’s python.exe, or set your home network to Private there.',
-    avg: 'Open AVG, then Menu, Settings, Full Protection, Enhanced Firewall. Under Application rules, allow Save Garage’s python.exe, or set your home network to Private there.',
-    norton: 'Open Norton, then Settings, Firewall, Program Control. Add Save Garage’s python.exe and set it to Allow.',
-    mcafee: 'Open McAfee, then My Protection, Firewall, Internet Connections for Programs. Add Save Garage’s python.exe with full access.',
-    bitdefender: 'Open Bitdefender, then Protection, Firewall, Settings. On the Rules tab, add a rule that allows Save Garage’s python.exe.',
-    eset: 'Open ESET, then Setup, Network protection, Firewall, Configure, Rules. Add an inbound rule that allows Save Garage’s python.exe.',
-    kaspersky: 'Open Kaspersky, then Settings, Security settings, Firewall, Application network rules. Set Save Garage’s python.exe to Trusted.',
-    comodo: 'Open Comodo, then Settings, Firewall, Application Rules. Add Save Garage’s python.exe as an Allowed Application.',
-    zonealarm: 'Open ZoneAlarm, then Firewall, Application Control, View Programs. Set Save Garage’s python.exe to Allow.'};
-  // the rules that block Save Garage, by the name wf.msc shows, and how to turn them off
-  function fwRulesHTML(f) {
-    const rules = f.blockRules || [];
-    const again = `<button class="btn small" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>`;
-    if (!rules.length) return `<p>Open Windows Security, then Firewall &amp; network protection, then Allow an app through firewall, and allow Python or Save Garage on private networks. Then check again.</p>
-        <div class="row">${again}</div>`;
-    const local = rules.filter(r => r.local);
-    const meta = (k, v) => v ? `<span class="fw-meta"><span>${k}</span> <span data-no-i18n>${esc(v)}</span></span>` : '';
-    return `<p>${rules.length === 1 ? 'This rule blocks it, by the name Windows Firewall shows:' : 'These rules block it, by the names Windows Firewall shows:'}</p>
-        <ul class="fw-rules">${rules.map(r => `<li><strong data-no-i18n>${esc(r.name || r.id)}</strong>
-          <span class="note">${meta('Program:', r.program)} ${meta('Ports:', /^any$/i.test(r.protocol) ? r.port : `${r.protocol} ${r.port}`)} ${meta('Profile:', r.profile)} ${meta('Group:', r.group)}</span>
-          ${r.anyProgram ? '<span class="note">This rule covers every program, so wf.msc doesn’t list it under Python or Save Garage.</span>' : ''}
-          ${r.from === 'policy' ? '<span class="note">Set by group policy: an administrator or your IT department controls this rule, so Save Garage can’t turn it off. Ask them to allow TCP ports 1004 and 1005 and UDP port 1006 from the PS5.</span>'
-            : !r.local ? '<span class="note">Windows or another program manages this rule, so Save Garage can’t turn it off.</span>' : ''}</li>`).join('')}</ul>
-        ${local.length ? `<p>To turn a rule off by hand: press Windows+R, type wf.msc and press Enter. In wf.msc, click Inbound Rules, find the rule by its name above, right-click it and pick Disable Rule. Then check again.</p>
-        <div class="row"><button class="btn primary small" type="button" data-act="fw-disable" ${FW.busy ? 'disabled aria-busy="true"' : ''}>${ic(FW.busy ? 'spinner' : 'check')}${local.length === 1 ? 'Turn off this block rule' : 'Turn off these block rules'}</button>
-          ${again}</div>
-        <p class="note">Windows asks for your permission first. Save Garage then turns off only the rules listed here that this computer controls. It doesn’t delete them, so you can turn them back on in wf.msc. Nothing changes if you say no.</p>`
-        : `<div class="row">${again}</div>`}`;
-  }
-  // on a Public network: the rules for Public networks too, only when the player turns this on
-  function fwPublicHTML(f) {
-    if (!f.publicMissing?.length) return '';
-    return `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-fw-public aria-describedby="fw-public-help" ${FW.publicToo ? 'checked' : ''} ${FW.busy ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Also allow Save Garage on Public networks</label>
-          <p class="help" id="fw-public-help">Off unless you turn it on. Only for a network you trust, such as your home network when Windows calls it Public. Setting the network to Private is the better fix.</p></div>
-        ${FW.publicToo && !f.missing?.length && !f.blocked?.length ? `<div class="row"><button class="btn small" type="button" data-act="fw-allow" ${FW.busy ? 'disabled aria-busy="true"' : ''}>${ic(FW.busy ? 'spinner' : 'check')}Add the rules for Public networks</button></div>` : ''}`;
-  }
-  // a known third-party firewall: where in it to allow Save Garage
-  function fwThirdPartyHTML(f) {
-    const known = (f.thirdPartyInfo || []).filter(x => FW_VENDOR[x.vendor]);
-    if (!known.length) return '';
-    return `<ul class="fw-rules">${known.map(x => `<li><strong data-no-i18n>${esc(x.name)}</strong> <span>${FW_VENDOR[x.vendor]}</span></li>`).join('')}</ul>
-        <p class="note">Menu names can differ between versions. Save Garage’s python.exe is here:</p><p class="note"><code data-no-i18n>${esc(f.program || '')}</code></p>`;
-  }
-  function firewallHTML() {
-    const f = FW.data;
-    if (!f?.supported || !f.checked) return '';
-    const out = [];
-    if (f.blocked?.length) out.push(problemCard({pb: true, code: 'firewall_blocked', tone: 'bad', title: 'Windows Firewall blocks Save Garage',
-        why: 'A rule in Windows Firewall blocks the PS5’s connections to Save Garage, so pairing and sending back can fail with CE-112025-1.',
-        steps: ['Open Windows Security, then Firewall & network protection.', 'Choose Allow an app through firewall.', 'Allow Python or Save Garage on private networks.', 'Come back and choose Check again.'],
-        help: ['connect', 'ce-112025'], raw: 'Blocking rules: ' + f.blocked.join(', ')},
-      {level: 3, whyHtml: `<span>${esc('A rule in Windows Firewall blocks the PS5’s connections to Save Garage, so pairing and sending back can fail with CE-112025-1.')}</span>${fwRulesHTML(f)}`, fixHtml: `<button class="btn small primary" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>`}));
-    else if (f.missing?.length) out.push(`<div class="callout info"><div><strong>Windows Firewall has no rule for Save Garage</strong>
-        <p>Without one, the PS5 can’t reach Save Garage and says it can’t find the other console (CE-112025-1).</p>
-        <div class="row"><button class="btn primary small" type="button" data-act="fw-allow" ${FW.busy ? 'disabled aria-busy="true"' : ''}>${ic(FW.busy ? 'spinner' : 'check')}Allow Save Garage through Windows Firewall</button>
-          <span class="risk caution">${sign('caution')}Experimental, not tested yet</span></div>
-        <p class="note">Windows asks for your permission first. Save Garage then adds two rules for private networks: TCP ports 1004 and 1005, and UDP port 1006, for Save Garage only and from your home network only. Nothing changes if you say no.</p>
-        ${FW.publicToo && f.publicMissing?.length ? '<p class="note">As you chose below, it also adds the same two rules for Public networks.</p>' : ''}</div></div>`);
-    if (FW.result === 'added') out.push('<div class="callout info" role="status">The firewall rules were added. Start pairing again.</div>');
-    else if (FW.result === 'disabled') out.push('<div class="callout info" role="status">The block rules were turned off. Start pairing again.</div>');
-    else if (FW.result === 'cancelled') out.push('<div class="callout" role="status">Nothing was changed, because Windows’ permission prompt was declined.</div>');
-    else if (FW.result === 'failed') out.push(problemCard({pb: true, code: 'firewall_failed', tone: 'bad', title: 'The firewall rules couldn’t be added',
-        why: 'Windows didn’t let Save Garage add its two rules.', steps: ['Open Help, Connecting and pairing.', 'Add the rule by hand, as it shows.', 'Start pairing again.'], help: ['connect', 'ce-112025']}, {level: 3}));
-    else if (FW.result === 'disable_failed') out.push('<div class="callout danger" role="alert">Save Garage couldn’t turn off the block rules. Turn them off by hand in wf.msc, as shown above, then check again.</div>');
-    if (f.public?.length) out.push(problemCard({pb: true, code: 'firewall_public', tone: 'warn', title: 'This computer’s network is set to Public',
-        why: 'Windows Firewall treats a Public network as untrusted, so rules for private networks don’t apply to it.',
-        steps: ['If this is your home network, open Settings, then Network & internet.', 'Choose Wi-Fi or Ethernet, then pick your network.', 'Set Network profile type to Private.', 'Start pairing again.'],
-        raw: 'Public networks: ' + f.public.join(', ')}, {level: 3, fixHtml: fwPublicHTML(f)}));
-    if (f.thirdParty?.length) out.push(problemCard({pb: true, code: 'firewall_third_party', tone: 'warn', title: 'Another firewall is installed',
-        why: 'Security suites such as Avast or Norton have their own firewall, which Windows Firewall rules don’t change.',
-        steps: ['Open your security suite’s settings.', 'Allow Save Garage on your home network.', ['Or allow these from the PS5:', 'TCP ports 1004 and 1005, and UDP port 1006.']],
-        raw: 'Firewalls: ' + f.thirdParty.join(', ')}, {level: 3, fixHtml: fwThirdPartyHTML(f)}));
-    return out.join('');
-  }
-  function showFirewall(box, again) {
-    if (!IS_WIN || !box) return;
-    box.innerHTML = firewallHTML();
-    if (FW.asked && !again) return;
-    FW.asked = true;
-    api('/api/firewall').then(f => { FW.data = f; }).catch(() => {}).finally(() => {
-      const el = $('[data-fw-check]'); if (el) el.innerHTML = firewallHTML();
-    });
-  }
-  async function firewallAllow() {
-    if (FW.busy) return;
-    const f = FW.data || {};
-    const pub = FW.publicToo && !!f.publicMissing?.length;
-    FW.busy = true; FW.result = null; showFirewall($('[data-fw-check]'), false);
-    try { const r = await api('/api/firewall/allow', pub ? {public: true, private: !!f.missing?.length} : {}); FW.data = r.status || FW.data; FW.result = r.result; }
-    catch { FW.result = 'failed'; }
-    FW.busy = false;
-    const el = $('[data-fw-check]'); if (el) el.innerHTML = firewallHTML();
-  }
-  // turn off exactly the block rules on the card (those this computer controls), elevated; then the card shows the re-check
-  async function firewallDisable() {
-    if (FW.busy) return;
-    const ids = (FW.data?.blockRules || []).filter(r => r.local && r.id).map(r => r.id);
-    if (!ids.length) return;
-    FW.busy = true; FW.result = null; showFirewall($('[data-fw-check]'), false);
-    try {
-      const r = await api('/api/firewall/disable', {ids});
-      FW.data = r.status || FW.data;
-      FW.result = r.result === 'failed' ? 'disable_failed' : r.result;
-    } catch { FW.result = 'disable_failed'; }
-    FW.busy = false;
-    const el = $('[data-fw-check]'); if (el) el.innerHTML = firewallHTML();
-  }
-
-  // a recent download for this PS5 that still needs decryption (asked for on the Download step, never in /api/state)
-  async function showPendingDecrypt(box) {
-    if (!box || box.dataset.busy) return;
-    box.dataset.busy = '1';
-    try {
-      const res = await api('/api/pending-decrypt');
-      if (!box.isConnected) return;
-      const p = res?.pending;
-      box.innerHTML = p ? `<div class="callout info"><div><strong>Downloaded save waiting to be decrypted</strong>
-          <div>The download from ${when(p.date)} (${p.slotCount === 1 ? '1 story save' : `${nf.format(p.slotCount)} story saves`}${p.user ? ` for ${esc(p.user)}` : ''}) is already on this computer. Retry decrypting it here without connecting to the PS5 again.</div>
-          <div class="row"><button class="btn primary" type="button" data-act="retry-decrypt" ${running() ? 'disabled' : ''}>${ic('refresh')}Retry decrypting</button></div></div></div>` : '';
-    } catch {
-      if (box.isConnected) box.innerHTML = '';
-    } finally { delete box.dataset.busy; }
-  }
-
   function viewDownload() {
     const again = S.state.hasSession;
     return `
       <section class="title-card st3-head">${stepChip('download', S.state)}<h1>Download your save</h1>
-        <p>Save Garage copies your GTA VI saves from the PS5 to this computer, so you can edit them.</p></section>
+        <p>Save Garage reads your GTA VI saves from the PS5 through Garlic SaveMgr, so you can edit them.</p></section>
       <div class="stack st3-body">
-        ${returnFile && (!S.state.hasSession || !S.state.paired) ? returnNote() : ''}
-        ${signinFirst('download')}
-        <div data-pending-decrypt></div>
+        ${returnFile && !S.state.hasSession ? returnNote() : ''}
         ${again ? '<div class="callout">You already have a save downloaded. Downloading again replaces it here, and edits you haven’t sent are lost.</div>' : ''}
-        ${st3Ready(['In GTA VI, you saved to a manual slot (pause menu, then Game, then Save).', 'GTA VI is closed and the PS5 shows its home screen.'])}
+        ${st3Ready(['In GTA VI, you saved to a manual slot (pause menu, then Game, then Save).', 'GTA VI is closed.', 'Garlic SaveMgr is running on the PS5.'])}
         <p class="note st3-why">A manual save keeps your edits best. ${helpLink('edit', 'which-save', 'Which save should I edit?')}</p>
         <div class="st3-steps"><ol class="how">
           <li><strong>Click Download save.</strong></li>
-          <li><strong>When this page asks, hold the PS5 power button for about one second, then let go. It beeps after you let go.</strong>
-            <div class="st3-screen st3-power" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M15 12a16 16 0 1 0 18 0"/><line x1="24" y1="5" x2="24" y2="22"/></svg><span class="st3-hold"><span>1 second</span></span></div>
-            ${st3Trap('Holding it longer turns the PS5 off.')}</li>
-          <li><strong>Wait here.</strong><span class="path">The PS5 restarts into transfer mode during the download and restarts again when it’s done.</span></li>
+          <li><strong>Save Garage asks the console for each GTA VI save.</strong><span class="path">This usually takes a few seconds.</span></li>
         </ol></div>
         <div class="row st3-go"><button class="btn primary" data-act="download" ${running() ? 'disabled' : ''}>${ic('download')}Download save</button></div>
         ${running() ? '' : st3Time(JOB_TIME.download)}
         ${jobBox('download')}
-        ${advanced('dlAdvanced', S.reuse, `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-reuse-download aria-describedby="reuse-help" ${S.reuse ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Use an earlier download again if the saves on the PS5 look unchanged</label>
-          <p class="help" id="reuse-help">This skips copying the saves from the PS5. It goes only by the dates and sizes the PS5 reports, so it can’t see saves sent to the PS5 from another computer, another data folder or an older Save Garage. If you sent saves that way, leave this off: it would give you the older copy.</p></div>`)}
         ${onThisComputer() ? `<div class="st3-other"><p class="st3-other-h">A save from somewhere else, or an earlier download?</p><div class="row">${localButton()}</div>${localFold()}</div>` : ''}
       </div>`;
   }
@@ -2802,7 +2352,7 @@
       ${(st.skipped || []).length ? `<div class="callout skipped"><div>Save Garage couldn’t read these saves, so they can’t be edited this time. They stay on the PS5 as they are, and you can edit the other saves as usual. Downloading again later may help.<ul class="skipped-list">${st.skipped.map(x => `
         <li><span>${label(x)}</span>: <span data-no-i18n>${esc(skippedName(x))}</span>${saved(x.savedAt)}${SKIP_NOTE[x.why] ? ` <span class="note">${SKIP_NOTE[x.why]}</span>` : ''}</li>`).join('')}</ul></div></div>` : ''}
       ${home ? taskHub(s) : ''}
-      ${home && st.localEdit ? `<div class="edit-local">${xboxUI() ? window.SGXboxFlow.localPanel() : localPanel(s)}</div>` : ''}
+      ${home && st.localEdit ? `<div class="edit-local">${localPanel(s)}</div>` : ''}
       <section ${home ? 'id="panel" aria-labelledby="glance-h"' : `role="tabpanel" id="panel" aria-labelledby="tab-${sel}"`}>${home ? `<h2 class="h3 glance-h" id="glance-h">At a glance</h2>` : ''}${panel(s)}</section>
       ${home && otherWays ? `<div class="edit-more">${otherWays}</div>` : ''}`;
   }
@@ -10274,7 +9824,7 @@
   // Save Garage writes an Xbox save's vehicles exactly as a PS5 one's (xboxsave.py changes only the container), so it's
   // the console, not the edit: plain text until an Xbox test shows a call working, and the option stays
   const GA_CALL_PS5_ONLY = 'Tested on a PS5 only. On an Xbox, a P-996 LAZER called this way crashed the game while it was being delivered, so keep a copy of your save before you try it.';
-  const gaNotPs5 = () => xboxUI() || otherPlatform(S.state?.platform?.source);
+  const gaNotPs5 = () => otherPlatform(S.state?.platform?.source);
   const gaCallPs5Only = (cls = 'ga-call-note') => gaNotPs5() ? `<p class="note warn ${cls} ga-call-ps5">${esc(GA_CALL_PS5_ONLY)}</p>` : '';
   const GA_CALL_NOTE = 'It shows in ScooterBrothers under the road car’s name. Call it outside in an open area. Don’t open the garage door where it’s parked: it can explode.';
   // the owner's PS5 (7 Dec 2026): a called P-996 LAZER arrived and flew, but its tracker kept it below about 30,000 feet
@@ -14766,8 +14316,6 @@
     const job = st.job || {};
     const target = sendTarget(st);
     const done = job.kind === 'upload' && job.stage === 'uploaded';
-    // the musts box says it once, before the transfer: while an upload runs, the job box below has the step that
-    // matters then (the power button while it waits, the delete steps when the PS5 stops before any file), so it goes
     const uploading = job.kind === 'upload' && job.status === 'running';
     const edited = (st.slots || []).filter(x => x.modified);
     const summary = edited.length ? `<div class="panel"><h2 class="h3">What’s being sent</h2><ul class="review" style="max-height:none">${edited.map(x => { const ch = sentChanges(x.changes);
@@ -14777,13 +14325,13 @@
       `<li><span>${esc(missionName(x))}</span><span>edited</span></li>`; }).join('')}</ul></div>` : '';
     const all = sortedSlots(st);
     const total = Math.max(st.fileCount || 0, all.length);
-    const allList = all.length ? `<div class="panel"><h2 class="h3">All ${total} saves are sent back</h2>
-      <p class="detail">Everything the PS5 had for ${esc(st.user?.name || 'this account')} in GTA VI goes back, not only the save you edited. Edited saves carry your changes. The others are sent exactly as downloaded.</p>
+    const allList = all.length ? `<div class="panel"><h2 class="h3">The edited saves are written back</h2>
+      <p class="detail">Save Garage writes each edited save into its own save on the PS5, through Garlic SaveMgr. Saves you didn’t change stay as they are on the console.</p>
       <details class="other-save" data-keep="sendList" ${S.keep.sendList ? 'open' : ''}><summary>${ic('chevron-down')}Show the saves</summary>
       <ul class="review" style="max-height:none">${all.map(x => `<li><span>${esc(label(x))}: ${esc(missionName(x))}${saved(x.savedAt)}</span><span>${x.modified ? 'edited' : 'unchanged'}</span></li>`).join('')}${total > all.length ? `<li><span>${total - all.length} other file${total - all.length > 1 ? 's' : ''}</span><span>unchanged</span></li>` : ''}</ul></details></div>` : '';
     if (job.kind === 'restore' && job.status === 'running')
       return `<section class="title-card"><h1>Undo all edits</h1></section>${jobBox('restore')}`;
-    if (st.backupReady === false)             // the originals or the edited library don't match their hashes (pull request #34)
+    if (st.backupReady === false)             // the originals on this computer don't match their hashes
       return `<section class="title-card">${stepChip('send', st)}<h1>Send your save back</h1></section>
         <div class="stack"><div class="callout danger" role="alert">${esc(ERR.incomplete_backup)}</div>
           <div class="row"><button class="btn primary" data-act="go" data-view="download">${ic('download')}Download save</button>
@@ -14795,49 +14343,37 @@
           ${loadGuide(st)}
           <div class="row"><button class="btn" data-act="go" data-view="edit">Edit more</button></div>
           <details class="other-save adv st3-fold" data-keep="sendWontLoad" ${S.keep.sendWontLoad || running() ? 'open' : ''}><summary>${ic('chevron-down')}If the save won’t load</summary>
-            <div class="adv-body stack"><div class="st3-steps"><ol class="how"><li><strong>Delete the GTA VI save on the PS5 again.</strong>${st3Screen(st3Menu(PS5_MENU_DELETE))}</li>
-              <li><strong>Click Put the originals back.</strong><span class="path">This swaps your untouched saves back in.</span></li>
+            <div class="adv-body stack"><div class="st3-steps"><ol class="how"><li><strong>Close GTA VI.</strong><span class="path">A game left open still has the old save.</span></li>
+              <li><strong>Click Put the originals back.</strong><span class="path">This writes your untouched saves back to the PS5.</span></li>
               <li><strong>Send the save to the PS5 again from this page.</strong></li></ol></div>
             <div class="row"><button class="btn danger" data-act="restore" ${running() ? 'disabled' : ''}>${ic('restore')}Put the originals back</button></div>
-            <p class="note">Your backup is the original save, which Save Garage keeps on this computer. Don’t upload the edited save to PS Plus cloud storage as a backup for now: one player’s edited save wouldn’t download back from the cloud (CE-100028-1), while the original did.</p></div></details>
+            <p class="note">Your backup is the original save, which Save Garage keeps on this computer.</p></div></details>
           ${jobBox('restore')}
           ${supportCard()}
         </div>`;
     }
     if (!st.readyToUpload && !target) {
       return `<section class="title-card st3-head">${stepChip('send', st)}<h1>Nothing to send yet</h1><p>Save some edits first. They’ll wait here until you send them.</p></section>
-        <div class="stack st3-body"><div class="row st3-go"><button class="btn primary" data-act="go" data-view="edit">Edit a save</button></div>${accountChoice(st)}${jobBox('restore upload')}${stallSlot}${CLOUD_HOST}</div>`;
+        <div class="stack st3-body"><div class="row st3-go"><button class="btn primary" data-act="go" data-view="edit">Edit a save</button></div>${accountChoice(st)}${jobBox('restore upload')}</div>`;
     }
     return `
       <section class="title-card st3-head">${stepChip('send', st)}<h1>Send your save back</h1>
-        <p>Your edits are ready. The PS5 only takes a save when its old one is gone, so you delete that first.</p></section>
+        <p>Your edits are ready. Save Garage writes them into the saves on the PS5 through Garlic SaveMgr.</p></section>
       <div class="stack st3-body">
-        ${uploading || NO_FILES.includes(job.hint) ? '' : sendMusts(total)}
         ${edited.some(x => x.file === AUTOSAVE) ? autosaveWarn('send') : ''}
         ${accountChoice(st)}
         <div class="st3-steps"><ol class="how">
-          <li><strong>${target ? 'Switch the PS5 to that account and delete its GTA VI save.' : 'Delete the GTA VI save on the PS5.'}</strong>${st3Screen(st3Menu([...PS5_MENU_DELETE, 'Grand Theft Auto VI']))}
-            <label class="check"><input type="checkbox" data-act="deleted" ${S.deleted ? 'checked' : ''}><span>I deleted the GTA VI save on my PS5</span></label></li>
-          <li><strong>Click Send save to PS5, then start the transfer on the PS5.</strong>${st3Screen(`${st3Menu(PS5_MENU_TRANSFER)}${st3Pick('Save Garage', 'send')}${st3Menu(['Start Transfer'], 'Then choose')}`)}</li>
+          <li><strong>Close GTA VI on the PS5.</strong><span class="path">The game must not be running while its saves are written.</span></li>
+          <li><strong>Click Send saves to PS5.</strong><span class="path">Save Garage mounts each edited save, writes it, and lets Garlic SaveMgr finalize it.</span></li>
         </ol></div>
         ${snapshotNote(st)}
         ${st.slots.some(slot => slot.recovered) ? '<div class="callout info">Saves that hold your file from this computer keep their own mission titles on the PS5.</div>' : ''}
         ${st.slots.some(slot => slot.modified && slot.cloudRisk) ? `<div class="callout cloud-risk">${esc(CLOUD_RISK)}</div>` : ''}
-        <div class="row st3-go"><button class="btn primary" data-act="upload" ${(S.deleted || S.overwrite) && !running() ? '' : 'disabled'}>${ic('send', 1)}Send save to PS5</button>
+        <div class="row st3-go"><button class="btn primary" data-act="upload" ${running() ? 'disabled' : ''}>${ic('send', 1)}Send saves to PS5</button>
           <button class="btn danger" data-act="restore" ${running() ? 'disabled' : ''}>${ic('restore')}Undo all edits</button></div>
-        ${S.deleted || S.overwrite || running() ? '' : '<p class="note st3-why">Tick “I deleted the GTA VI save on my PS5” above first.</p>'}
         ${running() ? '' : st3Time(JOB_TIME.upload)}
-        ${jobBox('upload restore')}${stallSlot}
+        ${jobBox('upload restore')}
         ${summary || allList ? `<div class="send-lists">${summary}${allList}</div>` : ''}
-        <details class="other-save adv st3-fold" data-keep="sendCloudFirst" ${S.keep.sendCloudFirst ? 'open' : ''}><summary>${ic('chevron-down')}Back up the original to PS Plus first (optional)</summary>
-          <div class="adv-body"><p class="note">The save on the PS5 is still the original now, and Save Garage keeps it on this computer too. Don’t rely on a cloud copy of the edited save for now: one player’s edited save wouldn’t download back from the cloud (CE-100028-1), while the original did. Turn off auto-sync for GTA VI until you know the edited save works.</p></div></details>
-        ${advanced('sendAdvanced', S.ipv4 || S.globalIpv6 || S.overwrite, `
-        <div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-ipv4-send aria-describedby="ipv4-help" ${S.ipv4 ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Send over IPv4, the way older versions did</label> ${riskTag('experimental')}
-          <p class="help" id="ipv4-help">Try this if the PS5 shows a network error right after you pick Save Garage. Some PS5s ask to get the save over IPv6, which some home networks block.</p></div>
-        <div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-global-ipv6 aria-describedby="global-ipv6-help" ${S.globalIpv6 ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Send over your main IPv6 address</label> ${riskTag('experimental')}
-          <p class="help" id="global-ipv6-help">For a PS5 Pro that never opens the save connection (it reaches the native transfer screen but the send-back stalls). It points the PS5 at this computer’s main IPv6 address instead of its link-local one. Save Garage already switches to this on its own if the first tries don’t connect; this just forces it from the start.</p></div>
-        <div class="opt"><label class="toggle small exp-switch"><input type="checkbox" role="switch" data-overwrite-send aria-describedby="overwrite-help" ${S.overwrite ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> <span>Try replacing without deleting the save on the PS5</span></label> ${riskTag('experimental')}
-          <p class="help" id="overwrite-help">Stamps the current time on the outgoing save list and file headers, clears cloud auto-sync flags, and uses a fresh source console ID so the PS5 may replace the existing GTA VI save without deleting it first. Keep a backup first. If the PS5 still says there’s nothing to transfer, turn this off and delete the GTA VI save on the PS5 as usual.</p></div>`, 'If sending fails')}
         ${uploading ? '' : CLOUD_HOST}
       </div>`;
   }
@@ -15363,7 +14899,7 @@
     const show = v => {
       if (SIDE.includes(v) && !SIDE.includes(S.manualView)) S.sideFrom = S.manualView;
       S.localError = null; S.manualView = v; S.mainKey = '';
-      renderRoute(); renderMain(); renderSigninLeft(); renderJob(); renderPending();
+      renderRoute(); renderMain(); renderJob(); renderPending();
     };
     if (go.lang) { const sel = $('#lang'); sel?.scrollIntoView({block: 'center'}); sel?.focus(); return; }
     if (go.foot) { const el = $(go.foot) || $('.foot'); el?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'}); findFlash(el); return; }
@@ -15964,6 +15500,7 @@
 
   // a job's error, or one a request ended with (S.localError), as a problem card in the step's job box. The keys make the
   // card come into view and take focus once, when it first appears, not on every redraw.
+  const IS_WIN = /win/i.test(navigator.userAgentData?.platform || navigator.platform || '');
   const pbCtx = (kind, e) => ({kind, os: IS_WIN ? 'win' : '', firmware: fw(S.state?.console?.firmware || ''), perm: /PermissionError/.test(e?.detail || '')});
   function jobProblem(e, kind, key) {
     const oe = oeErrHtml(e);                       // an outfit the Outfit editor refused: which one, and the way to it
@@ -16222,7 +15759,6 @@
     barHeight();
   }
   function renderPendingBar() {
-    if (xboxUI() && window.SGXboxFlow.getStep() !== 'edit') { pendingEl.hidden = true; $('#passed').hidden = true; return; }
     const st = S.state;
     const s = slotOf(S.slot);
     if (!st || viewFor(st) !== 'edit' || !s) { hideBar(false); return; }
@@ -16334,13 +15870,13 @@
     const list = [...Object.values(d.money), ...Object.values(d.ammo), ...mammoList, ...gunList, ...consList, ...itemList, ...outfitList, ...eqList, ...oeList, ...(gaCount(d.garage) ? gaReview(s.file) : []), ...Object.values(d.stats), ...worldList, ...Object.values(d.raw || {}), ...compList];
     // a PS5 save opened on its own goes straight to the PS5 from the bar (pull request #87); an encrypted one (a jailbroken
     // PS5's, encrypted again on the Edit step) and one from another platform (its destinations there) keep the Edit step
-    const direct = !xboxUI() && st.localEdit && !st.encrypted && !otherPlatform(st.platform?.source);
+    const direct = st.localEdit && !st.encrypted && !otherPlatform(st.platform?.source);
     const html = st.localEdit && !isDirty && direct
       ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>Export the file or send it straight to your PS5.</small></div>
          <div class="row"><button class="btn" data-act="local-export">${ic('download')}Export the file</button>
            <button class="btn primary" data-act="local-return">${ic('send', 1)}Send to PS5</button></div>`
       : st.localEdit && !isDirty
-      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Export the file, or prepare to send it to the PS5.'}</small></div>`
+      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>Export the file, or prepare to send it to the PS5.</small></div>`
       : !n && s.modified && !isDirty
       ? `<div class="sum"><span id="pending-title">Edits waiting to be sent</span>${slotLine(s)}<small>They were saved earlier. Send them to the PS5, or undo them on the Send back step.</small></div>
          <div class="row"><button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`
@@ -16349,7 +15885,7 @@
          <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>
            <button class="btn quiet" data-act="discard">Discard</button>${copyButton(st)}${saveAllButton(st, busy)}
            <button class="btn primary" data-act="save" ${busy ? 'disabled' : ''}${saving ? ' aria-busy="true"' : ''}>${ic(saving ? 'spinner' : 'save')}${saving ? 'Saving…' : 'Save edits to this save'}</button></div>`
-      : `<div class="sum"><span id="pending-title">Edits saved</span>${slotLine(s)}<small>${n === 1 ? '1 change.' : `${n} changes.`} ${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Edit another save, or send them back to the PS5.'}</small></div>
+      : `<div class="sum"><span id="pending-title">Edits saved</span>${slotLine(s)}<small>${n === 1 ? '1 change.' : `${n} changes.`} Edit another save, or send them to the PS5.</small></div>
          <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>${copyButton(st)}${saveAllButton(st, busy)}
            <button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`;
     const review = S.reviewOpen ? `<ul class="review">${list.map(c => `<li><span>${esc(c.label || 'Change')}</span><span>${esc(fmtChange(c.value))} to ${esc(fmtChange(c.newValue))}</span></li>`).join('')}</ul>` : '';
@@ -16500,7 +16036,6 @@
       if (go) { if (toastEl.contains(b)) toastEl.classList.remove('show'); findGo(go); }
       return;
     }
-    if (a === 'deleted') { S.deleted = b.checked; const up = $('[data-act="upload"]'); if (up) up.disabled = !((S.deleted || S.overwrite) && !running()); return; }
     if (a === 'pick-exp') {                     // Completion's Experimental switch, the bar at the top of the tab (1.53.1)
       compExpSet(S.slot, b.checked);
       if (!b.checked && draftOf(S.slot).completion.sidemissions) { delete draftOf(S.slot).completion.sidemissions; renderPending(); renderCounts(); }
@@ -16514,12 +16049,6 @@
       return;
     }
     if (a === 'comp-exp-goto') { const x = $('#comp-exp'); x?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'}); x?.focus({preventScroll: true}); return; }
-    if (a === 'backup-service') {               // saved in data/config.json as backupService (false only)
-      const on = b.checked;
-      api('/api/backup/settings', {on}).then(v => { if (S.state) S.state.backupService = v; })
-        .catch(e => { b.checked = !on; problemToast(e, {title: PB_SETTING}); }).finally(() => { S.mainKey = ''; renderMain(); });
-      return;
-    }
     if (a === 'update-auto') {                  // saved in data/config.json as autoUpdate
       const on = b.checked;
       S.updAuto = on;
@@ -16561,8 +16090,8 @@
       // redraws it if the backup doesn't match; sending checks it again on the server anyway (pull request #34)
       if (v === 'send') api('/api/state?verifyBackup=1').then(st => { if (S.manualView === 'send') onState(st); }).catch(() => {});
       if (SIDE.includes(v) && !SIDE.includes(S.manualView)) S.sideFrom = S.manualView;   // Credits and Help come back to this step
-      S.localError = null; S.manualView = v === 'back' ? S.sideFrom || null : v; if (v !== 'signin') S.signinFor = null; S.mainKey = '';
-      renderRoute(); renderMain(); renderSigninLeft(); renderJob(); renderPending();
+      S.localError = null; S.manualView = v === 'back' ? S.sideFrom || null : v; S.mainKey = '';
+      renderRoute(); renderMain(); renderJob(); renderPending();
       if (v === 'help' && b.dataset.help) { helpGo(b.dataset.help, b.dataset.entry); return; }   // a Help link: its answer, open
       const top = !!b.closest('.foot') || v === 'back';   // Credits, Help and back from the footer: from the bottom of the page to the top
       if (top) window.scrollTo({top: 0}); main.focus({preventScroll: !top}); return;
@@ -16581,31 +16110,8 @@
       return;
     }
     if (a === 'pick') { act('/api/console', {host: b.dataset.host}, st => { S.manualView = null; onState(st); autoPackReturn(st); }); return; }
-    if (a === 'signin') { goSignIn(b.dataset.back, true); return; }
-    if (a === 'signin-cancel') {
-      act('/api/signin/cancel', {}, g => { if (S.state) S.state.garlic = g; S.mainKey = ''; renderMain(); renderSigninLeft(); });
-      return;
-    }
-    if (a === 'signin-done') { S.manualView = null; S.signinFor = null; S.mainKey = ''; renderRoute(); renderMain(); renderJob(); renderPending(); main.focus(); return; }
-    if (a === 'signout') {                      // forgets the key on this computer (config.json); refused while a task runs
-      if (!confirm(T('Sign out of GarlicSaves? Save Garage forgets its key on this computer, and you’ll need to sign in again to pair, download, save edits or send saves back.'))) return;
-      act('/api/signout', {}, g => { if (S.state) S.state.garlic = g; S.signinFor = null; S.mainKey = ''; renderStatus(); renderRoute(); renderMain(); });
-      return;
-    }
-    // pairing, downloading, saving edits and sending need the GarlicSaves sign-in: without it, the sign-in step comes first
-    if (['pair', 'download', 'retry-decrypt', 'upload'].includes(a) && mustSignIn(S.state)) { goSignIn(SIGNIN_BACK[a]); return; }
-    if (a === 'pair') { act('/api/pair'); return; }
-    if (a === 'fw-allow') { firewallAllow(); return; }
-    if (a === 'fw-disable') { firewallDisable(); return; }
-    if (a === 'fw-recheck') { FW.result = null; showFirewall($('[data-fw-check]'), true); return; }
-    if (a === 'pair-forget') {
-      if (running()) return;
-      act('/api/pair/forget', {}, st => { onState(st); toast('Pairing removed.', 'ok'); });
-      return;
-    }
+    if (a === 'console-forget') { if (running()) return; act('/api/console/forget', {}, st => { S.consoles = null; onState(st); toast('Console forgotten.', 'ok'); }); return; }
     if (['local-export','local-close','local-return'].includes(a)) { localFileAction(a); return; }
-    if (a === 'enc-pick') { encOpen(b.dataset.name); return; }           // an encrypted save of a folder or zip
-    if (a === 'enc-export') { encExport(); return; }                    // the edited save encrypted again for the PS5
     if (a === 'saved-edit') { openLocalSave('/api/local-reopen', {id: b.dataset.id}); return; }
     if (a === 'local-delete') { deleteLocalItem(b); return; }
     if (a === 'choose-backup') {                 // a download, or a copy recovered into one
@@ -16641,13 +16147,11 @@
     if (a === 'plat-export') { platExport(b.dataset.where); return; }
     if (a === 'return-cancel') { returnFile = null; returnTarget = null; returnFrom = null; S.sendIntent = false; pickSay(null); S.mainKey = ''; renderMain(); renderPending(); return; }
     if (a === 'attach-local' && returnFile) {
-      if (mustSignIn(S.state)) { goSignIn('edit'); return; }
       const target = slotOf(returnTarget);
       if (target) recoverIntoSlot(returnFile, target, S.state.selectionId);
       return;
     }
-    if (a === 'download') { act('/api/download', {reuse: S.reuse === true}); return; }
-    if (a === 'retry-decrypt') { act('/api/retry-decrypt'); return; }
+    if (a === 'download') { act('/api/download'); return; }
     if (a === 'choose-account') { act('/api/choose-account', {owner: b.dataset.owner, ...(b.dataset.title ? {title: b.dataset.title} : {})}); return; }
     if (a === 'cancel') { act('/api/cancel'); return; }
     if (a === 'update-check') {                 // checks now, and the prompt shows what it finds
@@ -16684,9 +16188,9 @@
     }
     if (a === 'upload') {
       const {snapshot} = S.state, why = snapshotWhy(snapshot);
-      if (why && !confirm(T(`${why} Sending it replaces every GTA VI save on the PS5 with the versions from that download. Send it?`) + '\n' + dateOf(snapshot.date))) return;
+      if (why && !confirm(T(`${why} Sending it writes the edited saves of that download back to the PS5. Send them?`) + '\n' + dateOf(snapshot.date))) return;
       const to = sendTarget(S.state);
-      act('/api/upload', {...(to ? {to: to.id} : {}), ...(S.ipv4 ? {ipv4: true} : {}), ...(S.globalIpv6 ? {globalIpv6: true} : {}), ...(S.overwrite ? {overwrite: true} : {})});
+      act('/api/upload', {...(to ? {to: to.id} : {})});
       return;
     }
     if (a === 'upload-ipv4') {                  // the IPv6 hint's IPv4 send-back: the switch on, the waiting send-back again with it
@@ -17503,11 +17007,10 @@
     if (a === 'save-all' || a === 'save-all-but-auto') {   // save-all-but-auto: from the Autosave's size error, the Autosave left as it is
       saveGuard(() => {
         if (S.saving) return;
-        if (mustSignIn(S.state)) { goSignIn('edit'); return; }
         if (running()) { saveRefused('busy', STAGE[S.state.job.stage] || S.state.job.stage || ''); return; }
         const items = dirtySlots(S.state).filter(x => a === 'save-all' || x.file !== AUTOSAVE).map(x => ({slot: x.file, ...draftList(draftOf(x.file))}));
         if (!items.length) { saveRefused('no_change'); return; }
-        return saveAct('/api/patch-many', {items, ...(xboxUI() ? {selectionId: S.state.selectionId} : {})});
+        return saveAct('/api/patch-many', {items});
       });
       return;
     }
@@ -17561,7 +17064,6 @@
     if (none) {                                // this save's original only: the other saves keep their edits, saved or not
       S.saving = null; S.saveAsk = {file: s.file, kind: 'restore'}; renderPending(); return false;
     }
-    if (mustSignIn(S.state)) { S.saving = null; goSignIn('edit'); return false; }   // the drafts stay here while signing in
     if (d.outfitEditor && !opts.checked) {     // the Outfit editor's check first: an outfit it refuses never fails the save late
       S.saving = {file: s.file, at: Date.now()}; S.localError = null; renderPending();
       // the save clicked for is saved, even when another save was opened while the check ran (1.52.0 dropped it silently)
@@ -17705,9 +17207,6 @@
       if (file) openAnyFile(file, file.name); else S.sendIntent = false;
       return;
     }
-    // an encrypted PS5 save (jailbroken PS5 or no Data Transfer): its image or a zip, or the folder it is in
-    if (el.hasAttribute('data-enc-open')) { const file = el.files[0]; el.value = ''; if (file) encFile(file, file.name); return; }
-    if (el.hasAttribute('data-enc-folder')) { const files = Array.from(el.files); el.value = ''; if (files.length) encFolder(files); return; }
     // saves from other platforms: the key file, where a file comes from, and where an edited save goes
     if (el.hasAttribute('data-keys-file')) { const file = el.files[0]; el.value = ''; if (file) keysAction('file', file); return; }
     if (el.hasAttribute('data-plat-from') && S.found) { S.found.from = el.value; platRedraw(); return; }
@@ -17754,12 +17253,6 @@
     }
     if (el.dataset.raw && el.type !== 'checkbox') onRaw(el);
     if ((el.dataset.edit || el.dataset.world || el.dataset.raw) && el.type === 'number') pp3Check(el);   // why a number isn't taken, under it
-    if (el.hasAttribute('data-enc-account')) {      // the account an encrypted save is encrypted for: checked as it is typed
-      encState().account = el.value;
-      const ok = /^[0-9a-fA-F]{16}$/.test(el.value.trim());
-      for (const n of $$('[data-enc-bad]')) n.hidden = ok;
-      for (const btn of $$('[data-act="enc-export"]')) btn.disabled = !ok || running() || !S.state?.encryptedCrypto;
-    }
     if (el.dataset.ttQ !== undefined) {             // Tattoos' search: only the list is drawn again
       S.wd.ttQ = el.value; S.wd.ttLimit = WD_PAGE;
       clearTimeout(S.ttT);
@@ -17916,11 +17409,6 @@
       pickCourses(S.slot, [...p]);
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
     }
-    if (el.dataset.pairRemember !== undefined && el.type === 'checkbox') {
-      const on = el.checked;
-      api('/api/pair/settings', {remember: on}).then(onState).catch(err => { el.checked = !on; problemToast(err, {title: PB_SETTING}); });
-      return;
-    }
     if (el.dataset.gpSel !== undefined) gpSelect(el);
     if (el.dataset.geSel !== undefined || el.dataset.geSlot !== undefined || el.dataset.geSirenBar !== undefined || el.dataset.geSirenLivery !== undefined
         || el.dataset.geSirenLights !== undefined || el.dataset.geSirenSound !== undefined) geSelect(el);
@@ -17968,7 +17456,7 @@
     if (f.dataset.form !== 'ip') return;
     e.preventDefault();
     const host = $('#ip').value.trim();
-    if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) { S.localError = {code: 'console_not_found', detail: '', at: Date.now()}; renderJob(); return; }
+    if (!host) { S.localError = {code: 'console_not_found', detail: '', at: Date.now()}; renderJob(); return; }
     act('/api/console', {host}, st => { S.manualView = null; onState(st); autoPackReturn(st); });
   });
 
@@ -17982,7 +17470,6 @@
   const openHash = () => { if (location.hash === '#usage') { S.manualView = 'usage'; S.mainKey = ''; renderMain(); renderStatus?.(); } };
   window.addEventListener('hashchange', openHash);
   takeCarry();                                   // after a reload for a new version: the edits, save, tab and PS5 it had
-  api('/api/network', {}).catch(() => {});
   poll();
   openHash();
 })();

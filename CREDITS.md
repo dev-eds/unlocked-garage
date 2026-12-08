@@ -23,14 +23,12 @@ app's Credits view lists the same projects and contributors.
 
 In detail:
 
-- **gta6-save-editor:** Save Garage started from its version 0.2.0: the local service, the money editor
-  (`engine/money.py`) and the GarlicSaves client (`engine/garlic.py`).
-- **GarlicTransfer:** the PS5 Data Transfer code in `vendor/poc` comes from its version 0.3.7. See
-  [vendor/README.md](vendor/README.md) for the changes. The GarlicSaves sign-in (`Garlic.sign_in` in
-  `engine/garlic.py`) is adapted from the device authorisation flow of its version 0.4.0 (`electron/device_auth.cjs`):
-  the same two requests and the same pace, rewritten in Python, with stricter checks of every field GarlicSaves
-  answers, the code's own expiry, a slower pace when GarlicSaves asks for one, and its own installation name
-  ("Save Garage").
+- **gta6-save-editor:** Save Garage started from its version 0.2.0: the local service and the money editor
+  (`engine/money.py`).
+- **Garlic SaveMgr:** the PS5 connection (`engine/garlicmgr.py`) follows the HTTP API of its version 0.2.x
+  (`earthonion/garlic-savemgr`): the status, users and saves lists, mounting a save, the zip of the mounted folder,
+  writing one file into it and unmounting. This fork talks to it instead of using PS5 Data Transfer and pairing; the
+  Data Transfer code (`vendor/poc`) and the GarlicSaves sign-in (`engine/garlic.py`) are not part of it.
 - **GTA-VI-61-CheatCodes-Unlocker** (formerly GTA-VI-Early-Cheats): unlocking the 61 story cheats
   (`engine/cheatdata.py`, `challenges.apply_cheats`) uses its mapping of each cheat to its unlock entry, challenge
   tracker and button sequence (cheats.csv at commit 69df6155), and its finding that the story unlock marker lets the
