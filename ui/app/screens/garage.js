@@ -30,13 +30,13 @@ export function GarageScreen() {
   }, [G, q, own, added, onlyFree, free.length]);
   const carName = v => G?.catalogue?.find(m => m.model === v.model)?.label || v.label || v.model;
   // a police car's picture is filed under its police look, as the old page did
-  const carKey = m => !m ? '' : (m.pid && carpics.police?.[m.pid]) || carpics.models?.[m.model]
-    || (m.variant && carpics.police?.[m.variant]) || (m.policeRow && carpics.police?.[m.model]) || '';
-  const carPic = m => {
-    const key = carKey(m);
-    return key && carpics.dir ? html`<img className="sg-row-pic" src=${carpics.dir + key + '-320.webp'}
-      alt="" loading="lazy" decoding="async" onError=${e => { e.currentTarget.style.visibility = 'hidden'; }} />` : null;
-  };
+  const keyOf = (model, policeVariant, policeLook, pid) => (pid && carpics.police?.[pid]) || carpics.models?.[model]
+    || (policeVariant && carpics.police?.[policeVariant]) || (policeLook && carpics.police?.[model]) || '';
+  const carKey = m => !m ? '' : keyOf(m.model, m.variant, m.policeRow, m.pid);
+  const pic = key => key && carpics.dir ? html`<img className="sg-row-pic" src=${carpics.dir + key + '-320.webp'}
+    alt="" loading="lazy" decoding="async" onError=${e => { e.currentTarget.style.visibility = 'hidden'; }} />` : null;
+  const carPic = m => pic(carKey(m));
+  const parkedPic = v => pic(keyOf(v?.model, v?.policeVariant, v?.policeLook));
   const carDetail = m => ({title: m.label, tag: m.tag === 'garage_seen' ? 'tested' : 'experimental',
     text: m.reason || T('Parked in a free spot with the record the game writes. Nothing is bought and no money is spent.'),
     ...(carpics.base && carKey(m) ? {car: {model: m.model, base: carpics.base}} : {})});
@@ -98,9 +98,14 @@ export function GarageScreen() {
       <${Group} title=${T('YOUR CARS')}>
         ${parked.length ? parked.slice(0, 80).map(v => {
           const unt = (g.untrack || []).includes(v.key);
-          return html`<${Row} key=${v.guid || v.key || v.model + (v.spotId || '')} label=${carName(v)}
+          const key = keyOf(v.model, v.policeVariant, v.policeLook);
+          const detail = () => ({title: carName(v),
+            text: T('Change the plate of a car parked in your garages, or take out a tracker a car came with so a mod shop takes it.'),
+            ...(carpics.base && key ? {car: {model: v.model, base: carpics.base}} : {})});
+          return html`<${Row} key=${v.guid || v.key || v.model + (v.spotId || '')} id=${'parked:' + (v.key || v.model)} leading=${parkedPic(v)} label=${carName(v)}
             sub=${[v.where, v.plate ? T('Plate') + ' ' + v.plate : '', v.tracked ? T('Tracker') : ''].filter(Boolean).join(' \u00b7 ')}
             desc=${T('Change the plate of a car parked in your garages, or take out a tracker a car came with so a mod shop takes it.')}
+            onActivate=${detail} onClick=${() => { s.setRowActive('parked:' + (v.key || v.model)); s.showDetail(detail()); }}
             tag=${v.untagEdit ? 'experimental' : null}>
             ${v.plateEdit ? html`<${TextField} value=${g.plates?.[v.key]?.to ?? v.plate ?? ''} onChange=${val => plate(v, val.toUpperCase())} width=${88}/>` : null}
             ${v.trackerEdit || v.untagEdit ? html`<${Button} variant=${'small' + (unt ? ' primary' : '')} onClick=${() => untrack(v)}>${unt ? T('Tracker will go') : T('Remove tracker')}<//>` : null}
