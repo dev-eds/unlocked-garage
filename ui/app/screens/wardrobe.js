@@ -122,9 +122,6 @@ export function WardrobeScreen() {
         value=${char ? `${num(char.items)}${items.data?.itemMax ? ' / ' + num(items.data.itemMax) : ''}` : ''} />
     <//>
     <${Group} title=${T('CATALOGUE')}>
-      <${Row} label=${T('Search')} desc=${T('Type a name, a kind or a category. Plurals and accents are forgiven.')}>
-        <${TextField} value=${q} onChange=${v => { setQ(v); setLimit(80); }} placeholder=${T('Search clothes and gear')} width=${220}/>
-      <//>
       <${Row} label=${T('Category')} desc=${T('Only show one kind of item.')}>
         <${Select} value=${cat} onChange=${v => { setCat(v); setLimit(80); }} width=${190}>
           ${CATS.map(([k, label]) => html`<option value=${k}>${T(label)}</option>`)}
@@ -134,6 +131,9 @@ export function WardrobeScreen() {
         <${Toggle} on=${include} onChange=${setInclude} label=${T('Include story items and watches')}/>
       <//>
       <${Row} label=${T('Items found')} desc=${T('Only items this character does not own and has not picked are shown.')} value=${num(list.length)} />
+      <${Row} label=${T('Search')} desc=${T('Type a name, a kind or a category. Plurals and accents are forgiven.')}>
+        <${TextField} value=${q} onChange=${v => { setQ(v); setLimit(80); }} placeholder=${T('Search clothes and gear')} width=${220}/>
+      <//>
     <//>
     ${items.error || catalog.error ? html`<p className="sg-error">${(items.error || catalog.error).message}</p>` : null}
     ${items.loading || catalog.loading ? html`<${Loading}/>` : null}
