@@ -23,7 +23,7 @@
   const ignite = el => { if (!el || !motionOK()) return; el.classList.remove('is-igniting'); void el.getBoundingClientRect(); el.classList.add('is-igniting');
     el.addEventListener('animationend', () => el.classList.remove('is-igniting'), {once: true}); };
 
-  const STEPS = [['connect', 'Connect'], ['download', 'Download'], ['edit', 'Edit'], ['send', 'Send back']];
+  const STEPS = [['connect', 'Connect'], ['download', 'Download'], ['edit', 'Edit'], ['send', 'Upload / Save']];
   // the masthead's art goes from day to night through the steps: [file, crop, a daytime shot dimmed behind the night UI]
   const MAST_ART = {connect: ['place-leonida-keys-1600.webp', '50% 60%', 1], signin: ['place-mount-kalaga-1600.webp', '50% 50%', 1],
     pair: ['texture-sunset-palms-1600.webp', '50% 50%'], download: ['extra-vice-city-sign-1600.webp', '40% 70%'],
@@ -931,6 +931,19 @@
   // (st3Trap) and how long it takes (st3Time)
   const st3Ready = items => items.length ? `<section class="st3-ready" aria-labelledby="st3-ready-h"><h2 class="st3-ready-h" id="st3-ready-h">Before you start, check that:</h2>
       <ul>${items.map(t => `<li>${ic('check-circle')}<span>${t}</span></li>`).join('')}</ul></section>` : '';
+  // where PLDMGR can load Garlic SaveMgr onto the console in use: the same address, on PLDMGR's port (8084)
+  const pldmgrURL = () => {
+    const c = S.state?.console;
+    if (!c) return '';
+    let host = typeof c.host === 'string' ? c.host : '';
+    try { host = new URL(c.url).hostname || host; } catch { /* c.host is the fallback */ }
+    return host ? `http://${host}:8084/#/payload/garlic-savemgr?src=default` : '';
+  };
+  // the line under "Garlic SaveMgr is running": a link to load it when it isn't
+  const pldmgrNote = () => {
+    const url = pldmgrURL();
+    return url ? `<br><span class="note">Not running? <a class="link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Load it with PLDMGR</a> (port 8084).</span>` : '';
+  };
   // the PS5's menus, each a key the page translates as the PS5 names it in that language; the last one is the one to pick
   const PS5_MENU_TRANSFER = ['Settings', 'System', 'System Software', 'Data Transfer'];
   const PS5_MENU_DELETE = ['Settings', 'Saved Data and Game/App Settings', 'Saved Data (PS5)', 'Upload or Delete from Console Storage', 'Delete'];
@@ -2177,7 +2190,7 @@
         <p>Save Garage talks to <strong>Garlic SaveMgr</strong>, the save manager running on your PS5, over your home network.</p></section>
       <div class="stack st3-body">
         ${returnFile ? returnNote() : ''}
-        ${st3Ready(['Garlic SaveMgr is running on the PS5 (send garlic-savemgr.elf to the console, as its README says).', 'The PS5 and this computer are on the same home network.'])}
+        ${st3Ready([`Garlic SaveMgr is running on the PS5.${pldmgrNote() || ' (send garlic-savemgr.elf to the console, as its README says).'}`, 'The PS5 and this computer are on the same home network.'])}
         <div class="find st3-go">
           <button class="btn ${found ? '' : 'primary'}" data-act="discover" ${S.searching ? 'disabled aria-busy="true"' : ''}>${ic(S.searching ? 'spinner' : 'search')}${S.searching ? 'Searching…' : 'Find my PS5'}</button>
         </div>
@@ -2290,7 +2303,7 @@
       <div class="stack st3-body">
         ${returnFile && !S.state.hasSession ? returnNote() : ''}
         ${again ? '<div class="callout">You already have a save downloaded. Downloading again replaces it here, and edits you haven’t sent are lost.</div>' : ''}
-        ${st3Ready(['In GTA VI, you saved to a manual slot (pause menu, then Game, then Save).', 'GTA VI is closed.', 'Garlic SaveMgr is running on the PS5.'])}
+        ${st3Ready(['In GTA VI, you saved to a manual slot (pause menu, then Game, then Save).', 'GTA VI is closed.', `Garlic SaveMgr is running on the PS5.${pldmgrNote()}`])}
         <p class="note st3-why">A manual save keeps your edits best. ${helpLink('edit', 'which-save', 'Which save should I edit?')}</p>
         <div class="st3-steps"><ol class="how">
           <li><strong>Click Download save.</strong></li>
@@ -2384,7 +2397,12 @@
           <span class="task-t">${title}${counts.map(c => `<span class="tag" data-count="${c}"></span>`).join('')}</span>
           <span class="task-d" id="task-${id}-d">${line}</span>
           ${status[id] ? `<span class="task-s">${status[id]}</span>` : ''}
-          <span class="task-go" aria-hidden="true">${ic('chevron-right', 1)}</span></button></li>`).join('')}</ul>
+          <span class="task-go" aria-hidden="true">${ic('chevron-right', 1)}</span></button></li>`).join('')}
+        <li><button type="button" class="task is-plain" data-act="go" data-view="send" id="task-skip" aria-describedby="task-skip-d">
+          <span class="task-ic" aria-hidden="true">${ic('send', 1)}</span>
+          <span class="task-t">Nothing, just continue</span>
+          <span class="task-d" id="task-skip-d">Go on to Upload / Save without changing anything.</span>
+          <span class="task-go" aria-hidden="true">${ic('chevron-right', 1)}</span></button></li></ul>
       <div class="more-tools"><h3 class="more-tools-h" id="more-tools-h">More tools</h3>
         <ul class="tool-row" role="list" aria-labelledby="more-tools-h">${MORE_TOOLS.map(id => { const [, name, icon] = SECTIONS.find(x => x[0] === id); return `
           <li><button type="button" class="chip-btn" data-act="tab" data-tab="${id}">${ic(icon)}<span>${name}</span><span class="tag" data-count="${id}"></span></button></li>`; }).join('')}</ul></div>
@@ -14367,11 +14385,18 @@
         </div>`;
     }
     if (!st.readyToUpload && !target) {
-      return `<section class="title-card st3-head">${stepChip('send', st)}<h1>Nothing to send yet</h1><p>Save some edits first. They’ll wait here until you send them.</p></section>
-        <div class="stack st3-body"><div class="row st3-go"><button class="btn primary" data-act="go" data-view="edit">Edit a save</button></div>${accountChoice(st)}${jobBox('restore upload')}</div>`;
+      return `<section class="title-card st3-head">${stepChip('send', st)}<h1>Upload / Save</h1>
+          <p>Your save is downloaded and unchanged. Upload it to the PS5 as it is, or edit something first.</p></section>
+        <div class="stack st3-body">
+          ${st3Ready(['GTA VI is closed on the PS5.', 'Garlic SaveMgr is running on the PS5.'])}
+          <p class="note">Uploading writes each save back exactly as it came from the PS5. Nothing is changed.</p>
+          <div class="row st3-go"><button class="btn primary" data-act="upload" data-all="1" ${running() ? 'disabled' : ''}>${ic('send', 1)}Upload the saves as they are</button>
+            <button class="btn" data-act="go" data-view="edit">Edit a save</button></div>
+          ${running() ? '' : st3Time(JOB_TIME.upload)}
+          ${accountChoice(st)}${jobBox('restore upload')}</div>`;
     }
     return `
-      <section class="title-card st3-head">${stepChip('send', st)}<h1>Send your save back</h1>
+      <section class="title-card st3-head">${stepChip('send', st)}<h1>Upload / Save</h1>
         <p>Your edits are ready. Save Garage writes them into the saves on the PS5 through Garlic SaveMgr.</p></section>
       <div class="stack st3-body">
         ${edited.some(x => x.file === AUTOSAVE) ? autosaveWarn('send') : ''}
@@ -16197,7 +16222,7 @@
       const {snapshot} = S.state, why = snapshotWhy(snapshot);
       if (why && !confirm(T(`${why} Sending it writes the edited saves of that download back to the PS5. Send them?`) + '\n' + dateOf(snapshot.date))) return;
       const to = sendTarget(S.state);
-      act('/api/upload', {...(to ? {to: to.id} : {})});
+      act('/api/upload', {...(to ? {to: to.id} : {}), ...(b.dataset.all ? {all: true} : {})});
       return;
     }
     if (a === 'upload-ipv4') {                  // the IPv6 hint's IPv4 send-back: the switch on, the waiting send-back again with it

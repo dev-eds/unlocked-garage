@@ -6405,5 +6405,21 @@
 "Clear gang operations already found, with Experimental on, can clear it instead: its watch is marked as picked up.": "Concluir operações de gangue já encontradas pode concluí-lo no lugar, com Experimental ligado: o relógio dele é marcado como pego.",
 "The same goes for a hideout whose watch is already marked found as a collectible, because picking it up then doesn’t count.": "O mesmo vale para um esconderijo cujo relógio já está marcado como colecionável encontrado, porque pegá-lo então não conta.",
 "That watch isn’t added to your wardrobe.": "Esse relógio não é adicionado ao seu guarda-roupa.",
-"It was already marked found as a collectible, so the watch isn’t added to the wardrobe.": "Ele já estava marcado como colecionável encontrado, então o relógio não é adicionado ao guarda-roupa."
+"It was already marked found as a collectible, so the watch isn’t added to the wardrobe.": "Ele já estava marcado como colecionável encontrado, então o relógio não é adicionado ao guarda-roupa.",
+"Save Garage asks the console for each GTA VI save.": "O Save Garage pede cada save do GTA VI ao console.",
+"This usually takes a few seconds.": "Isso costuma levar alguns segundos.",
+"Save Garage reads your GTA VI saves from the PS5 through Garlic SaveMgr, so you can edit them.": "O Save Garage lê seus saves do GTA VI no PS5 pelo Garlic SaveMgr, para você editá-los.",
+"GTA VI is closed.": "O GTA VI está fechado.",
+"Garlic SaveMgr is running on the PS5.": "O Garlic SaveMgr está rodando no PS5.",
+"Garlic SaveMgr is running on the PS5. (send garlic-savemgr.elf to the console, as its README says).": "O Garlic SaveMgr está rodando no PS5. (envie garlic-savemgr.elf ao console, como diz o README dele).",
+"Not running?": "Não está rodando?",
+"Load it with PLDMGR": "Carregue com o PLDMGR",
+"(port 8084).": "(porta 8084).",
+"Upload / Save": "Enviar / Salvar",
+"Nothing, just continue": "Nada, apenas continuar",
+"Go on to Upload / Save without changing anything.": "Ir para Enviar / Salvar sem alterar nada.",
+"Your save is downloaded and unchanged. Upload it to the PS5 as it is, or edit something first.": "Seu save foi baixado e não mudou. Envie-o ao PS5 como está, ou edite algo primeiro.",
+"Uploading writes each save back exactly as it came from the PS5. Nothing is changed.": "Enviar grava cada save de volta exatamente como veio do PS5. Nada é alterado.",
+"Upload the saves as they are": "Enviar os saves como estão",
+"GTA VI is closed on the PS5.": "O GTA VI está fechado no PS5."
 }

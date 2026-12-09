@@ -2402,12 +2402,14 @@ def job_restore(slot_file=None):
     stage('ready_to_upload')
 
 
-def job_upload(target=None):
+def job_upload(target=None, all=False):
     """Send the session's saves back to the console: for every save of the download, mount it again and, when it was
     edited, write the packed container into the mounted folder, then unmount: Garlic SaveMgr finalizes the image and copies
     it back to the save on the console. Unedited saves are left as they are (the console keeps its own copy).
 
     target: another account on the console to send to instead (its saves are mounted and written in the same way).
+    all: write every save, edited or not; an unedited one goes back with the very container the console sent
+    (orig/<image>), which is what the Upload / Save step's "upload the saves as they are" does.
     """
     console = console_client()
     sess = Path(STATE['session'])
@@ -2417,21 +2419,23 @@ def job_upload(target=None):
     stage('preparing')
     if not backup_ready(source_snapshot(sess), meta):
         raise Fail('incomplete_backup')
+    orig_dir = source_snapshot(sess) / 'orig'
     writes = []
     for s in meta['saves']:
         image = s.get('image')
         if not isinstance(image, str):
             continue
         edited = sess / 'enc' / image
+        keep = None if edited.is_file() else (orig_dir / image if all and (orig_dir / image).is_file() else None)
         writes.append({'idx': s.get('idx'), 'image': image, 'inner': s.get('inner') or inner_name(image),
-                       'edited': edited if edited.is_file() else None})
+                       'edited': edited if edited.is_file() else None, 'as_is': keep})
     total = len(writes)
     files = 0
     with LOCK:
         JOB['progress'] = {'files': 0, 'total': total}
     for n, item in enumerate(writes, 1):
         stage('transferring', slotFile=item['image'], slotIndex=n, slotCount=total)
-        if item['edited'] is None:
+        if item['edited'] is None and item['as_is'] is None:
             log('%s is unchanged: the console keeps its own copy.' % item['inner'])
             files += 1
             with LOCK:
@@ -2442,13 +2446,13 @@ def job_upload(target=None):
             idx = _console_save_for_slot(console, item['image'], target)
             if idx is None:
                 raise Fail('no_gta_save', 'that account has no %s on the console' % item['inner'])
-        log('Writing %s to the console…' % item['inner'])
+        log(('Writing %s to the console…' if item['edited'] is not None else 'Writing %s back as it came…') % item['inner'])
         try:
             console.mount(idx)
         except garlicmgr.GarlicMgrError as e:
             raise Fail(e.code, '%s: %s' % (item['inner'], e.detail))
         try:
-            console.upload_file(item['inner'], item['edited'].read_bytes())
+            console.upload_file(item['inner'], (item['edited'] or item['as_is']).read_bytes())
         except garlicmgr.GarlicMgrError as e:
             try:
                 console.unmount()
@@ -3821,15 +3825,18 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, {'job': start_job('restore', lambda: job_restore(slot_file))})
             if path == '/api/upload':
                 to = body.get('to') if isinstance(body, dict) else None
+                as_is = bool(body.get('all')) if isinstance(body, dict) else False
                 if to is not None:              # another account on the console: its own saves are written
                     if not isinstance(to, str) or not re.fullmatch(r'[0-9a-fA-F]{8}', to) or \
                             to.lower() not in [u['id'] for u in STATE.get('users') or []]:
                         raise Fail('bad_request')
                     if not STATE['session'] or to.lower() == str((STATE['user'] or {}).get('id', '')).lower():
                         to = None
-                if not to and not STATE['readyToUpload']:
-                    raise Fail('nothing_to_upload')
-                return self._send(200, {'job': start_job('upload', lambda: job_upload(to))})
+                if not to and not STATE['readyToUpload'] and not as_is:
+                    raise Fail('nothing_to_upload')     # without "all", there is nothing to write
+                if as_is and not STATE['session']:
+                    raise Fail('no_session')
+                return self._send(200, {'job': start_job('upload', lambda: job_upload(to, all=as_is))})
             self._send(404, {'error': 'not_found'})
         except Fail as e:
             self._send(409, {'error': e.code, 'detail': str(e.detail)})

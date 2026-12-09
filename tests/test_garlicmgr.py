@@ -200,6 +200,17 @@ class GarlicMgrConnection(unittest.TestCase):
         self.assertEqual(h.version, X.PS5)
         self.assertEqual(h.slot, 'SARC0003')
 
+    def test_upload_as_is_writes_the_download_back_unchanged(self):
+        app.job_download()
+        sess = Path(app.STATE['session'])
+        self.assertEqual(self.console.uploaded, [])
+        app.job_upload(all=True)                             # the Upload / Save step with nothing changed
+        self.assertEqual(len(self.console.uploaded), 1)
+        name, data, idx = self.console.uploaded[0]
+        self.assertEqual((name, idx), ('SARC0003', 0))
+        self.assertEqual(data, (sess / 'orig' / 'sdimg_SAVEDATASARC0003').read_bytes())   # the console's own container
+        self.assertFalse((sess / 'enc' / 'sdimg_SAVEDATASARC0003').exists())
+
     def test_gta_saves_reads_the_list(self):
         saves = app.gta_saves(garlicmgr.Client(self.console.url))
         self.assertEqual([(s['idx'], s['image'], s['inner']) for s in saves],

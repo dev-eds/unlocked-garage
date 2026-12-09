@@ -3542,6 +3542,9 @@ details.note-fold > summary:focus-visible { outline: 2px solid var(--sg-focus); 
   .task:hover .task-go { color: var(--sg-text-accent); }
 }
 .task:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 3px; }
+.task.is-plain { border-style: dashed; background: transparent; box-shadow: none; }
+.task.is-plain .task-ic { border-style: dashed; }
+.task.is-plain .task-t { font-size: calc(var(--sg-display-scale) * 1.1rem); }
 .more-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2) var(--sg-space-3); margin-top: var(--sg-space-5); }
 .more-tools-h { font: 600 var(--sg-text-small)/1.3 var(--sg-font-text); color: var(--sg-text-2); margin: 0; }
 .tool-row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sg-space-2); }

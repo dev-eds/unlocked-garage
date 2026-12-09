@@ -824,7 +824,7 @@ World tab sets the levels in it).
 | `/api/open-history` | `{"session": "…"}` | Opens an earlier download of the PS5 chosen, or a recovery copy of one |
 | `/api/open-backup-slot` | `{"backup": "…", "name": "…"}` | Opens a save of a download on its own, before a PS5 is chosen |
 | `/api/recover-slot?file=…&source=…&selectionId=…` | The decrypted file | Starts a `recover` job: the file into that save of the open download |
-| `/api/upload` | optional `{"to": "<account id>"}` | Starts sending the save back: mounts each save of the download through Garlic SaveMgr and writes the edited container into it; saves that weren't edited are left as they are. `to` writes to another account on the console instead |
+| `/api/upload` | optional `{"to": "<account id>", "all": true}` | Starts sending the save back: mounts each save of the download through Garlic SaveMgr and writes the edited container into it; saves that weren't edited are left as they are (the console keeps its own copy). `to` writes to another account on the console instead. `all` writes every save, edited or not: an unedited one goes back with the very container the console sent (`orig/<image>`), which is the Upload / Save step's "upload the saves as they are"; without it, nothing edited is refused with `nothing_to_upload` |
 | `/api/cancel` | none | Stops the current task |
 | `/api/quit` | none | Closes Save Garage (refused while a transfer is running) |
 | `/api/update/check` | none | Checks GitHub for a new version now, in the background (a check less than 10 s after the last one, or while one runs, is skipped). Answers `state.update` |
