@@ -24,8 +24,8 @@ PAIRS_KEY = '$0xee18971a'
 DNF = 0xd56f86b2
 P1, P2, P3 = sorted(A.RANGE_CONTENT)[:3]
 WHOLE = {'lines': ['shootingranges'], 'level': 'full'}
-VIC = '/home/helm/projects/gta-6-save/saves/test vicos/sdimg_SAVEDATASARC0000/SARC0000'
-S45 = '/home/helm/projects/gta-6-save/saves/SARC0005'          # a player's 45% save: six range pools, three partly filled
+VIC = '/home/user/projects/gta-6-save/saves/test vicos/sdimg_SAVEDATASARC0000/SARC0000'
+S45 = '/home/user/projects/gta-6-save/saves/SARC0005'          # a player's 45% save: six range pools, three partly filled
 
 
 def pools_section(p1_pairs, with_p2=True):

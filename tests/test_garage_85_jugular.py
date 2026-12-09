@@ -38,7 +38,7 @@ BALLER = 0x08852855                              # a garage_seen model with a st
 # garagestock has the Esskey's PS5-tested build: tools/gen_garagestock_ps5.py); since 1.54.0 each has a game data build
 GAME_BUILD_SEEN = {'Asterope GZ', 'Street Blazer', 'FAN-E', "'85 Emperor", "'78 Journey", 'Jugular', 'Sojourn',
                   'Nimbe', 'Ragno', "'86 Rancher", "'70 Reclaimer", "'82 Ruiner", 'Transient'}
-SAVES = '/home/helm/projects/gta-6-save/research_scratch/features/saves/'
+SAVES = '/home/user/projects/gta-6-save/research_scratch/features/saves/'
 A0 = SAVES + 'A0'                                # owner's first save: no Elegy row at all, the GTA+ garage not owned
 B7A = SAVES + 'B7a'                              # playthrough B: the Elegy waiting for delivery (SaveKey 0)
 REAL = tr.REAL                                   # the owner's Autosave the other garage tests use

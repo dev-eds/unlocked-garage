@@ -54,8 +54,8 @@ PXRP = [
     ('White Cooties (fixed fishnets)', 'SG1-L-5d5LTQAAA0TiHJDr_Vm1Hi8INAoRob3PAEYV-GwAJsbz5QDM_87vAAriWXsAeWuraAFt63twApP3V5AAXWG6WwBIN61bAH55NsY'),
     ('Long awaited **Twitter** outfit', 'SG1-L-BQ9uNwAAAkTiHJDr_Vm1CRGhvc8AX7xbnwDM_87vAF1hulsAs0jFYgCqnezvAD7zLn0A6RuW8QB5a6toAfBZMb0'),
 ]
-GAME_SAVES = ['/home/helm/projects/gta-6-save/research_scratch/timestamps/data/20261130-125040/dec/sdimg_SAVEDATASARC0008/SARC0008',
-              '/home/helm/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC0005/SARC0005']
+GAME_SAVES = ['/home/user/projects/gta-6-save/research_scratch/timestamps/data/20261130-125040/dec/sdimg_SAVEDATASARC0008/SARC0008',
+              '/home/user/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC0005/SARC0005']
 
 
 def code_of(fn):

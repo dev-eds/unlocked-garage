@@ -3,7 +3,7 @@
 
     python3 -I tools/gen_places.py [--raw DIR] [--out DIR] [--fetched YYYY-MM-DD]
 
---raw (default /home/helm/sandbox/gtavimap-data/raw) holds GTAVIMap's files as fetched from
+--raw (default /home/user/sandbox/gtavimap-data/raw) holds GTAVIMap's files as fetched from
 https://jeanropke.github.io/GTAVIMap/: data/datasets.json, data/gtavi/*.json and locales_en.json. GTAVIMap's terms
 ("Use of data and source code" on the site): "You may reuse the data collected by GTAVIMap, subject to the rights of
 the game's owners. Reusing or redistributing the site's original source code requires the author's permission." Only
@@ -171,7 +171,7 @@ TRACK = {'hoops': 'hoops', 'doubloons': 'doubloons', 'under-bridges': 'stunts', 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--raw', default='/home/helm/sandbox/gtavimap-data/raw')
+    ap.add_argument('--raw', default='/home/user/sandbox/gtavimap-data/raw')
     ap.add_argument('--out', default=os.path.join(HERE, '..', 'ui', 'map'))
     ap.add_argument('--fetched', default='2026-12-06')
     a = ap.parse_args()

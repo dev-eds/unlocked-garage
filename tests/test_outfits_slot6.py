@@ -18,9 +18,9 @@ import test_outfits as T
 
 SIX = 0xa1205245
 FIRST_FIVE = O.OUTFIT_ORDER[:5]
-GAME = ['/home/helm/projects/gta-6-save/saves/SARC0005',
-        '/home/helm/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_sce_sdmemory/memory.dat',
-        '/home/helm/projects/gta-6-save/research_scratch/discord_saves/outfit_issue/SARC0000']
+GAME = ['/home/user/projects/gta-6-save/saves/SARC0005',
+        '/home/user/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_sce_sdmemory/memory.dat',
+        '/home/user/projects/gta-6-save/research_scratch/discord_saves/outfit_issue/SARC0000']
 
 
 def rec(b, who, slot):

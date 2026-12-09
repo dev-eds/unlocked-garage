@@ -701,12 +701,12 @@ class GameOutfits(unittest.TestCase):
             for x in en:
                 self.assertTrue(d.get(x) and d[x] != x and '\u2014' not in d[x], (f.name, x))
 
-    @unittest.skipUnless(all(os.path.isfile('/home/helm/sandbox/gamefiles/out/peds/' + f) for f in ('lucia_variations.json', 'jason_variations.json')),
+    @unittest.skipUnless(all(os.path.isfile('/home/user/sandbox/gamefiles/out/peds/' + f) for f in ('lucia_variations.json', 'jason_variations.json')),
                          'the game data is not on this machine')
     def test_the_generator_gives_the_modules(self):
         import subprocess
         root = pathlib.Path(__file__).resolve().parent.parent
-        r = subprocess.run([sys.executable, '-I', str(root / 'tools' / 'gen_gamewardrobe.py'), '/home/helm/sandbox/gamefiles/out/peds',
+        r = subprocess.run([sys.executable, '-I', str(root / 'tools' / 'gen_gamewardrobe.py'), '/home/user/sandbox/gamefiles/out/peds',
                             '--missions', str(root / 'tools' / 'story_missions'), '--check'], capture_output=True, text=True, timeout=300)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 

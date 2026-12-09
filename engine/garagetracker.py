@@ -16,7 +16,7 @@ WHAT THE GAME DOES
     appends new entries at the end of that list.
   The mission's content tags, tutorials and other side effects are not copied.
 
-PS5 TEST (4 Dec 2026, /home/helm/sandbox/tracker-test): on SARC0003 (Chapter 3) with exactly these edits, a Toros
+PS5 TEST (4 Dec 2026, /home/user/sandbox/tracker-test): on SARC0003 (Chapter 3) with exactly these edits, a Toros
   Save Garage added could be modded at a mod shop. The control image (the same car, no edits) was refused. Not known
   yet: whether Randy still offers "¡Dale Mamba!" afterwards, which is why the page says he may not.
 

@@ -56,5 +56,7 @@ as the game writes them. Use `sentence()` for a heading written in capitals so t
 
 ## Vendor
 
-`vendor/react`, `vendor/react-dom` and `vendor/htm` are the upstream UMD production builds (MIT), kept here so a checkout
-runs without Node. `vendor/three` is kept for the 3D work still to be ported.
+`vendor/react` and `vendor/react-dom` are the upstream UMD production builds (MIT); `vendor/htm` is the upstream UMD
+build (Apache-2.0). They are kept here so a checkout runs without Node. `vendor/three` (MIT) and
+`vendor/meshoptimizer` (MIT) draw and decode the 3D views. Each folder carries its own `LICENSE`; the full list is in
+[`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) and [`LICENSES`](../LICENSES/README.md).

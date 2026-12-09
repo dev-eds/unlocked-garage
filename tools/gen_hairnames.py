@@ -33,11 +33,11 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / 'engine' / 'hairdata.py'
-P = pathlib.Path('/home/helm/projects/gta-6-save')
+P = pathlib.Path('/home/user/projects/gta-6-save')
 LDT = P / 'research_scratch/leonida/decoded/ldt_item_names.json'
-BARBER = pathlib.Path('/home/helm/sandbox/hair-research4/barber_gen.json')
-KITS = pathlib.Path('/home/helm/sandbox/explorer-full/tables/outfit_kits.tsv')
-HASHDB = pathlib.Path('/home/helm/projects/gta6-hash-database/data/save/items.tsv')
+BARBER = pathlib.Path('/home/user/sandbox/hair-research4/barber_gen.json')
+KITS = pathlib.Path('/home/user/sandbox/explorer-full/tables/outfit_kits.tsv')
+HASHDB = pathlib.Path('/home/user/projects/gta6-hash-database/data/save/items.tsv')
 MARK = '# NAMES: a readable name per hair kit'
 
 TYPES = {'afro': 'Afro', 'afropuff': 'Afro puff', 'bob': 'Bob', 'bouffant': 'Bouffant', 'boxbraid': 'Box braids',

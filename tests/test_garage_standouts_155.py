@@ -112,8 +112,8 @@ class TheData(unittest.TestCase):
 
     def test_generator_is_in_step(self):
         # the development machine's copies (neither is in the repository)
-        vj = Path('/home/helm/sandbox/gamefiles/out/vehicles/vehicles/vehicles.json')
-        rj = Path('/home/helm/projects/gta-6-save/twistit-Handoff-main/gta-vi-standout-native-269-recipes-2026-11-24.json')
+        vj = Path('/home/user/sandbox/gamefiles/out/vehicles/vehicles/vehicles.json')
+        rj = Path('/home/user/projects/gta-6-save/twistit-Handoff-main/gta-vi-standout-native-269-recipes-2026-11-24.json')
         if not (vj.exists() and rj.exists()):
             self.skipTest('the game data and the recipes are not on this machine')
         res = subprocess.run(['python3', '-I', str(ROOT / 'tools' / 'gen_garagevariants.py'), str(vj), str(rj), '--check'],

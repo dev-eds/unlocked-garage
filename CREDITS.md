@@ -12,10 +12,10 @@ app's Credits view lists the same projects and contributors.
 
 ### Projects
 
-| Project | By | Licence | What Save Garage uses |
+| Project | By | Licence | What Unlocked Garage uses |
 |---|---|---|---|
 | **[gta6-save-editor](https://github.com/CoreyLyu76/gta6-save-editor)** | [CoreyLyu76](https://github.com/CoreyLyu76) | GPL-3.0 | Save Garage started from it: the local service, the money editor and the GarlicSaves client. |
-| **[GarlicTransfer](https://github.com/earthonion/GarlicTransfer)** | [earthonion](https://github.com/earthonion) | GPL-3.0 | Save Garage uses its PS5 Data Transfer code and signs in to GarlicSaves the way it does. |
+| **[Garlic SaveMgr](https://github.com/earthonion/garlic-savemgr)** | [earthonion](https://github.com/earthonion) | GPL-3.0 | The PS5 connection in this fork: its HTTP API is followed in `engine/garlicmgr.py` (status, users, saves, mount, zip, write, unmount). No Data Transfer, pairing or GarlicSaves sign-in. |
 | **[GTA-VI-61-CheatCodes-Unlocker](https://github.com/Eizovoid/GTA-VI-61-CheatCodes-Unlocker)** | [EizoVoid](https://github.com/Eizovoid) | GPL-3.0 | Save Garage unlocks the 61 story cheats with its list of where the save keeps each one. |
 | **[gta6-ps5-to-victory](https://github.com/Noamb15/gta6-ps5-to-victory)** | [Noamb15](https://github.com/Noamb15) | MIT | Save Garage reads and writes the game's save container with code ported from it, for saves from an Xbox, VIctory and Whiplash. |
 | **[SaveRift native vehicle catalog](https://github.com/Joshhooger/HTOS-web/tree/main/static/gta6-cars/native)** | SaveRift contributors | Apache-2.0 | Stock vehicle part lists and configuration hashes (`engine/garagestock.py`) so added garage cars spawn complete with wheels, tyres, doors and bodywork. |
@@ -73,9 +73,8 @@ In detail:
 
 ### Services and libraries
 
-| Name | What it is | What it does for Save Garage |
+| Name | What it is | What it does for Unlocked Garage |
 |---|---|---|
-| **[GarlicSaves](https://garlicsaves.com)** | Online service | Decrypts and re-encrypts saves and derives Data Transfer keys. Save Garage signs in to it with your own GarlicSaves account and sends the worker key GarlicSaves gives that sign-in. |
 | **[GTA VI Explorer](https://six.mics.dev)** | Fan website about the game's files, by Mic Scripts | Its data for the game's own outfits gave the model, colour and hash of unnamed costume pieces (`docs/outfit-notes.md`). Two names were found via the site and checked with joaat: the internal name of Jason's board shorts `c04b24aa` (`engine/outfitdata.py`) and the model of Lucia's Chapter 2 waves hair, `hairlob_fr1_016_wavy_l07` (`engine/storyhair.py`); it also showed the model family of the Senator mask `19755ec5`, and the item id and colour of the Costume Bondage suit `c98f25b5`, which the Outfit editor offers Jason to try (1.53.1, `engine/items.py` TRY_ON). Since 1.54.0 its clothes data also gave the item ids, colours and wearers of 76 more costume pieces Lucia and Jason can try on, from other characters' wardrobes (`engine/tryonpieces.py`), and its renders showed what each model is; after 1.54.0, the item ids, colours and wearers of the waist bags and air tank colours offered the same way; and for 1.55.0 those of other characters' ski masks, neck gaiters, diving masks and tactical masks made for Lucia's and Jason's bodies. Since 1.51.0, the Teleport map can show its world3d city models (the game's most distant level of detail, `slod4`) from the Save Garage assets, repacked there with their pictures inside each file; none of them is bundled. Save Garage no longer links to its pages or loads its 3D models: every other 3D view uses Save Garage's own models. |
 | **[GTA Fits](https://gtafits.com)** | Fan website about the game's clothes | Its pictures, named by garment hash, showed which garments exist as items and what colour they are (`docs/outfit-notes.md`). Nothing from it is bundled. |
 | **[meshoptimizer](https://github.com/zeux/meshoptimizer)** 1.1.1 | Mesh compression library by Arseny Kapoulkine, MIT License (`ui/vendor/meshoptimizer/LICENSE.md`) | Its decoder, `meshopt_decoder.mjs`, unmodified in `ui/vendor/meshoptimizer` (npm `meshoptimizer@1.1.1`, integrity `sha512-oRFNWJRDA/WTrVj7NWvqa5HqE1t9MYDj2VaWirQCzCCrAd2GHrqR/sQezCxiWATPNlKTcRaPRHPJwIRoPBAp5g==`), unpacks the Save Garage 3D assets the Garage's 3D editor shows. |
@@ -178,8 +177,20 @@ These are not covered by the GPL, which covers Save Garage's own code and drawin
 
 ## Licence
 
-Save Garage is licensed under the GNU General Public License v3.0 (see [LICENSE](LICENSE)), with the additional terms
-in [NOTICE](NOTICE). The projects above keep their own licences, as listed with each one.
+Unlocked Garage is a fork of Save Garage and is licensed under the GNU General Public License v3.0 (see
+[LICENSE](LICENSE)), with the additional terms in [NOTICE](NOTICE). The projects above keep their own licences, as
+listed with each one. The libraries bundled with the app and the full licence texts are listed in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and [LICENSES](LICENSES/README.md).
+
+### Changes in this fork
+
+- The PS5 connection is **Garlic SaveMgr** on the home network (`engine/garlicmgr.py`): no pairing, Data Transfer,
+  GarlicSaves sign-in or shared key.
+- The Xbox cloud connection, pairing and Data Transfer UI are removed. Xbox, VIctory and Whiplash saves are still read
+  and written as files, with no cloud upload.
+- The page is a React app in `ui/app/`, with the old page kept on the `main` branch for comparison.
+- A Tauri desktop shell (`src-tauri/`) starts the unchanged Python engine as a sidecar on a free loopback port.
+- The engine's self-updater is not started, and the support, update, source and releases UI is removed.
 
 ### Changes in Save Garage
 

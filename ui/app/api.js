@@ -63,3 +63,5 @@ export const openBackupSlot = (backup, name) => api('/api/open-backup-slot', {ba
 export const inspectFile = (name, bytes) => apiBytes('/api/platform/inspect?' + new URLSearchParams({name}), bytes);
 export const openPlatformSave = (id, save, platform) => api('/api/platform/open', {id, save, ...(platform ? {platform} : {})});
 export const openLocalSave = (name, bytes) => apiBytes('/api/local-open?' + new URLSearchParams({name}), bytes);
+export const exportSave = body => api('/api/platform/export', body);
+export const exportDownloadUrl = id => '/api/platform/download?id=' + encodeURIComponent(id);

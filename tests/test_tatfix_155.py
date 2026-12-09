@@ -22,7 +22,7 @@ import savedit
 import test_outfits as T
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MANY = '/home/helm/projects/gta-6-save/saves/SARC0000 (2)'      # Lucia 17 tattoos, Jason 16, game-written
+MANY = '/home/user/projects/gta-6-save/saves/SARC0000 (2)'      # Lucia 17 tattoos, Jason 16, game-written
 # one of the tattoos in her report: Lucia's "Fast Life" (Outline), a parlour tattoo the catalogue doesn't list
 FAST_LIFE = '7535b8e4'
 assert int(FAST_LIFE, 16) not in items.ITEMS
@@ -95,7 +95,7 @@ class PageLine(unittest.TestCase):
 
 
 # ---------------------------------------------------------------- 1.55.0: the Remove button takes a tattoo's kits too
-ROWS_ONLY = '/home/helm/projects/gta-6-save/saves/SARC0000 (3)'    # Jason holds six of Lucia's catalogue tattoos, no kit
+ROWS_ONLY = '/home/user/projects/gta-6-save/saves/SARC0000 (3)'    # Jason holds six of Lucia's catalogue tattoos, no kit
 CAT_LUCIA = '4ea24b17'                  # a catalogue tattoo of Lucia's pool, seen owned and worn in game-written saves
 import tattoos as TT  # noqa: E402
 assert (items.ITEMS[int(CAT_LUCIA, 16)]['k'], TT.OFFER[int(CAT_LUCIA, 16)]['who']) == ('tattoo', 'lucia')

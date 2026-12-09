@@ -20,7 +20,7 @@ import garage as g
 from money import joaat as J
 
 BISON = J('bison1800')                       # a PS5-tested police spec (#155), so no Experimental needed
-SARC0005 = ('/home/helm/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/'
+SARC0005 = ('/home/user/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/'
             'sdimg_SAVEDATASARC0005/SARC0005')
 
 

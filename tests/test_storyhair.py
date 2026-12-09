@@ -240,7 +240,7 @@ class Refused(unittest.TestCase):
 LATE_STYLE, LATE_COLOUR = 0xa6beb8f3, 0xfc48b3fd       # 'Hair Ponytail 000 Wavy L08 000', 'Brown Light 000'
 LATE_BODY, LATE_NAILS = 0x4f23a9d1, 0xe2c5d158         # her body type and nails, which must never change
 BOB, LILAC = 0x9ab945d0, 0x0e566bda                   # her story bob groom_s01_hairbob_fr1_001_wavy_l05_f03_000, 'Lilac 000'
-LATE_SAVE = '/home/helm/projects/gta-6-save/saves/SARC0005'
+LATE_SAVE = '/home/user/projects/gta-6-save/saves/SARC0005'
 
 
 def late_records():
@@ -302,8 +302,8 @@ class LateStory(unittest.TestCase):
         self.assertEqual((c['style'], c['colour']), ('a187dec1', 'b9691420'))
 
 
-KEPT_SAVE = '/home/helm/projects/gta-6-save/saves/robinguy-fixed/SARC0005'
-MODDED_SAVE = '/home/helm/projects/gta-6-save/saves/SARC0002'
+KEPT_SAVE = '/home/user/projects/gta-6-save/saves/robinguy-fixed/SARC0005'
+MODDED_SAVE = '/home/user/projects/gta-6-save/saves/SARC0002'
 
 
 def raw_save(lucia_text):
@@ -500,7 +500,7 @@ class App(unittest.TestCase):
         self.assertEqual([c['label'] for c in app.summarize(log)], ['Story hairstyle (Lucia)', 'Story hair colour (Lucia)'])
 
 
-WEB3D = '/home/helm/sandbox/gamefiles/web3d/manifest.json'
+WEB3D = '/home/user/sandbox/gamefiles/web3d/manifest.json'
 
 
 class Preview(unittest.TestCase):

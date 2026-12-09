@@ -21,7 +21,7 @@ import money
 
 M32 = 0xffffffff
 H = {m['name']: mh for mh, m in garage.MODELS.items()}
-REAL = '/home/helm/projects/gta-6-save/research_scratch/local_save_structure/data/decrypted-original/sdimg_sce_sdmemory/memory.dat'
+REAL = '/home/user/projects/gta-6-save/research_scratch/local_save_structure/data/decrypted-original/sdimg_sce_sdmemory/memory.dat'
 
 
 def keys(b):

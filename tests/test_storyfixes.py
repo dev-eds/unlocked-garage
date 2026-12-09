@@ -197,7 +197,7 @@ class Apply(unittest.TestCase):
 
 
 # ---------------------------------------------------------------- the real saves (owner's playthrough A, other players)
-ROOT = '/home/helm/projects/gta-6-save/'
+ROOT = '/home/user/projects/gta-6-save/'
 A = ROOT + 'research_scratch/local_save_structure/data/decrypted-original/sdimg_SAVEDATASARC000%d/SARC000%d'
 OTHERS = [ROOT + 'research_scratch/megasave/vic100/dec/sdimg_SAVEDATASARC0000/sdimg_SAVEDATASARC0000/SARC0000',
           ROOT + 'research_scratch/newsaves/extracted/DECRYPTED/sdimg_SAVEDATASARC0000/SARC0000',

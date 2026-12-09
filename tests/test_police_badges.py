@@ -13,7 +13,7 @@ import garmentnames
 import garments
 import outfitdata
 
-DERIVED = Path('/home/helm/sandbox/gamefiles/derived')
+DERIVED = Path('/home/user/sandbox/gamefiles/derived')
 BADGES = {'ca4d6caf': 'badgehighwaypatrolsheriff_mr1_000_shirt_ws00_full',
           'fdc89d8e': 'badgepoliceofficer_mr1_003_shirt_ws00_full',
           '6b884fd5': 'badgepoliceofficer_mr1_001_shirt_ws02_full'}

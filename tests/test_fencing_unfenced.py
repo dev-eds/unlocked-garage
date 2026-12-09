@@ -14,8 +14,8 @@ import fencing
 
 ST = 'story000'
 LME = 'lifetimemoneyearned'
-REAL = ['/home/helm/projects/gta-6-save/saves/SARC0005',
-        '/home/helm/projects/gta-6-save/research_scratch/discord_saves/outfit_issue/SARC0000']
+REAL = ['/home/user/projects/gta-6-save/saves/SARC0005',
+        '/home/user/projects/gta-6-save/research_scratch/discord_saves/outfit_issue/SARC0000']
 
 
 def save(sold):

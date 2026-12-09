@@ -30,8 +30,8 @@ KOZLOV_PART = '0e4e3ca1'
 # a gun Jason gets from the catalogue's recipe (the synthetic save has no wardrobe to take a garment)
 OTHER_GUN = next(w for w, g in sorted(itemcatalog.GUNS.items()) if g.get('kit') and not g.get('u') and w not in (MICRO, KOZLOV)
                  and 'J' in next(e['c'] for e in itemcatalog.ITEMS if e['id'] == w))
-GAME_SAVES = ['/home/helm/projects/gta-6-save/research_scratch/local_save_structure/data/decrypted-original/sdimg_SAVEDATASARC0001/SARC0001',
-              '/home/helm/projects/gta-6-save/research_scratch/timestamps/data/20261130-125040/dec/sdimg_SAVEDATASARC0008/SARC0008']
+GAME_SAVES = ['/home/user/projects/gta-6-save/research_scratch/local_save_structure/data/decrypted-original/sdimg_SAVEDATASARC0001/SARC0001',
+              '/home/user/projects/gta-6-save/research_scratch/timestamps/data/20261130-125040/dec/sdimg_SAVEDATASARC0008/SARC0008']
 
 
 def parts_under(b, who, gun):

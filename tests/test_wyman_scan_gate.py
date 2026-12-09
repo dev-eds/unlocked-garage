@@ -131,7 +131,7 @@ class UnnamedKeys(unittest.TestCase):
         self.assertEqual(K.read(src)['other']['wymanShells']['found'], 3)
 
 
-R = '/home/helm/projects/gta-6-save/'
+R = '/home/user/projects/gta-6-save/'
 OWNER_100 = R + 'research_scratch/local_save_structure/data/decrypted-original/sdimg_SAVEDATASARC0005/SARC0005'
 VIC = R + 'research_scratch/megasave/vic100/dec/sdimg_SAVEDATASARC0000/sdimg_SAVEDATASARC0000/SARC0000'
 

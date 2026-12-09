@@ -23,12 +23,12 @@ import money  # noqa: E402
 import savedit  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-ISSUE = '/home/helm/sandbox/issue116/save/SARC0001'
-SARC2 = '/home/helm/projects/gta-6-save/saves/SARC0002'
+ISSUE = '/home/user/sandbox/issue116/save/SARC0001'
+SARC2 = '/home/user/projects/gta-6-save/saves/SARC0002'
 # game-written saves with every hideout watch they hold taken: never offered
-CLEAN = ['/home/helm/projects/gta-6-save/research_scratch/newsaves/extracted/PPSA29660_Decrypted/sdimg_SAVEDATASARC0000/SARC0000',
-         '/home/helm/projects/gta-6-save/research_scratch/timestamps/data/20261130-125040/dec/sdimg_sce_sdmemory/memory.dat',
-         '/home/helm/projects/gta-6-save/saves/SARC0001']
+CLEAN = ['/home/user/projects/gta-6-save/research_scratch/newsaves/extracted/PPSA29660_Decrypted/sdimg_SAVEDATASARC0000/SARC0000',
+         '/home/user/projects/gta-6-save/research_scratch/timestamps/data/20261130-125040/dec/sdimg_sce_sdmemory/memory.dat',
+         '/home/user/projects/gta-6-save/saves/SARC0001']
 
 
 def _load(p):

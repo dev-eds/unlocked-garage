@@ -21,7 +21,7 @@ import savedit
 import test_stunt_counties as stunts
 
 UI = pathlib.Path(__file__).resolve().parents[1] / 'ui' / 'app.js'
-REAL = '/home/helm/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC0005/SARC0005'
+REAL = '/home/user/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC0005/SARC0005'
 ACTS = ['races', 'racechallenges', 'shootingranges', 'videogames', 'pool', 'minigolf', 'drones']
 NEW_FULL = ('videogames', 'races', 'drones')      # the page's 'full' picks an older version wrote at the counter (#97; 1.49 records)
 

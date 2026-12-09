@@ -45,16 +45,16 @@ J = garage.J
 TEMPESTA, BUFFALO6 = 0x1044926f, 0x36f2d2cf
 ADV, INT = garage.ADVANCED_TRACKER, garage.INTEGRATED_TRACKER
 ADV_ITEM, INT_ITEM = 0x2650b00f, 0x24532939
-GAME = '/home/helm/projects/gta-6-save/research_scratch/features/saves/A6a'     # game-written, end of story
+GAME = '/home/user/projects/gta-6-save/research_scratch/features/saves/A6a'     # game-written, end of story
 FREE = '72254fb4:0'                                                              # a free spot in A6a
 PARKED, PARKED_SPOT = '958e300a', '82398b06:0'                                   # A6a's parked Chavos XS and its spot
-BACKUP = '/home/helm/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/'
+BACKUP = '/home/user/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/'
 DIRTY_WORK = BACKUP + 'sdimg_SAVEDATASARC0003/SARC0003'                          # the last save before "¡Dale Mamba!"
 # the game's own saves after the owner drove the 1.45.0 PS5 test's police cars (3 Dec 2026), and that test's build
-REPLAYED = '/home/helm/projects/gta-6-save/research_scratch/player-model/saves-1737/dec/sdimg_SAVEDATASARC0001/SARC0001'
-PS5TEST = '/home/helm/projects/gta-6-save/research_scratch/ps5test-145/build/'
+REPLAYED = '/home/user/projects/gta-6-save/research_scratch/player-model/saves-1737/dec/sdimg_SAVEDATASARC0001/SARC0001'
+PS5TEST = '/home/user/projects/gta-6-save/research_scratch/ps5test-145/build/'
 # the owner's 1 Dec 2026 download: cars Unlocked Garage added that the game then saved, with the game's tracker words
-DELIVERED = ('/home/helm/projects/gta-6-save/save-garage/data/consoles/C0151B94DE35/sessions/20261201-234123/dec/'
+DELIVERED = ('/home/user/projects/gta-6-save/save-garage/data/consoles/C0151B94DE35/sessions/20261201-234123/dec/'
              'sdimg_SAVEDATASARC0006/SARC0006')
 HAVE = {p: os.path.exists(p) for p in (GAME, DIRTY_WORK, REPLAYED, DELIVERED)}
 HAVE_PS5TEST = all(os.path.exists(PS5TEST + 'step%d.jsav' % i) for i in (2, 3, 4))

@@ -25,8 +25,8 @@ import savedit
 import test_outfits as T
 
 J = M.joaat
-TESTED = '/home/helm/projects/gta-6-save/research_scratch/leonida/v6/SARC0000'   # the save the owner's PS5 listed them from
-QUEUE = '/home/helm/projects/gta-6-save/tools/outfit-studio/data/queue.json'      # the Outfit Studio queue the 1.48.0 nine came from
+TESTED = '/home/user/projects/gta-6-save/research_scratch/leonida/v6/SARC0000'   # the save the owner's PS5 listed them from
+QUEUE = '/home/user/projects/gta-6-save/tools/outfit-studio/data/queue.json'      # the Outfit Studio queue the 1.48.0 nine came from
 LEONIDA_ALL = [o for o in D.OUTFITS if o['src'] == 'leonida' and o['who'] == 'lucia']
 LEONIDA = [o for o in LEONIDA_ALL if re.fullmatch(r'l-[0-9a-f]{8}-ps5', o['id'])]   # the first nine, ids l-<slot>-ps5
 STUDIO = [o for o in LEONIDA_ALL if o not in LEONIDA]                                # the nine of 1.48.0

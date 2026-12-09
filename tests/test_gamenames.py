@@ -22,7 +22,7 @@ import items
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ENGINE = ROOT / 'engine'
-GAME = pathlib.Path('/home/helm/sandbox/gamefiles')
+GAME = pathlib.Path('/home/user/sandbox/gamefiles')
 CATALOG = GAME / 'work' / 'itemdb' / 'catalog_sp.zmt'
 TEXT = GAME / 'out' / 'text' / 'data.rpf' / 'data' / 'lang' / 'american_final.rpf'
 VEHICLES = GAME / 'out' / 'vehicles' / 'vehicles' / 'vehicles.json'

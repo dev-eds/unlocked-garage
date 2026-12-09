@@ -83,8 +83,9 @@ unchanged; the Tauri app is the native alternative to them.
 
 ## Updates
 
-The engine keeps its own self-updater (it asks GitHub for a release and swaps its own files), which is meant for the
-PyInstaller builds. Inside a Tauri bundle the engine sits in the app's resource folder, so a self-update would replace a
-file the bundle owns. To ship the Tauri app, publish its installers yourself (Tauri's updater, or your release page) and
-either turn the engine's automatic updates off (`"autoUpdate": false` in the data folder's `config.json`) or point the
-engine at your own `update.json` release, the same way the PyInstaller builds do.
+The engine's self-updater is **not started** in this fork: the update thread is never launched, and the app never asks
+GitHub for a release or replaces its own files. That prevents a Tauri bundle from pulling an upstream Save Garage build
+over the files the bundle owns. Ship new versions by publishing your own installer or portable folder; the app shows its
+version on the Help tab. The update code and endpoints remain in the tree for reference and for anyone who deliberately
+re-enables them. If you do, turn automatic updates off (`"autoUpdate": false` in the data folder's `config.json`) or point
+the engine at your own `update.json` release.

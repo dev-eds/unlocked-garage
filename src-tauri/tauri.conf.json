@@ -23,7 +23,15 @@
       "icons/icon.ico"
     ],
     "resources": {
-      "engine-res/*": "engine/"
+      "engine-res/*": "engine/",
+      "../LICENSE": "licenses/LICENSE",
+      "../NOTICE": "licenses/NOTICE",
+      "../TERMS.md": "licenses/TERMS.md",
+      "../THIRD-PARTY-NOTICES.md": "licenses/THIRD-PARTY-NOTICES.md",
+      "../LICENSES/*": "licenses/",
+      "../CREDITS.md": "licenses/CREDITS.md",
+      "../docs/GUIDE.md": "docs/GUIDE.md",
+      "../docs/TAURI.md": "docs/TAURI.md"
     },
     "category": "Utility",
     "shortDescription": "GTA VI story save editor",

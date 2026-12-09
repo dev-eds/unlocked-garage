@@ -17,7 +17,7 @@ import hoops
 import reapply
 import savedit
 
-REAL = '/home/helm/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC0005/SARC0005'
+REAL = '/home/user/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC0005/SARC0005'
 PICK = {'hoops': 'all', 'scored': True, 'county_counters': 'update'}       # the page's pick (reapply.PICKS)
 OLD = dict(PICK, shots='skip', eris=False)                                  # what 1.48.0 wrote for it
 

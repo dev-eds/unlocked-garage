@@ -17,7 +17,7 @@ import player  # noqa: E402
 import savebrowse  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-HELD = '/home/helm/projects/gta-6-save/research_scratch/player-model/saves-1737/dec/sdimg_sce_sdmemory/memory.dat'
+HELD = '/home/user/projects/gta-6-save/research_scratch/player-model/saves-1737/dec/sdimg_sce_sdmemory/memory.dat'
 
 
 class ProfileForce(unittest.TestCase):

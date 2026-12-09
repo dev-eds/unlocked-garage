@@ -31,7 +31,7 @@ import garagestock as gs
 import money
 
 M32 = 0xffffffff
-SAVES = '/home/helm/projects/gta-6-save/research_scratch/features/saves/'
+SAVES = '/home/user/projects/gta-6-save/research_scratch/features/saves/'
 GAME_ONLY = ['A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A5as', 'A6a', 'A6as', 'A6b', 'A6c_as', 'B7a', 'B7as_a', 'B7as_b', 'B7b']
 HAVE_SAVES = all(os.path.exists(SAVES + n) for n in GAME_ONLY)
 TEMPESTA, BUFFALO6, LOWLINE, GAUNTLET4 = 0x1044926f, 0x36f2d2cf, 0x57a536c6, 0x734c5e50

@@ -17,7 +17,7 @@ import money as M
 import savedit
 import test_consumables as tc
 
-REAL = '/home/helm/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC0005/SARC0005'
+REAL = '/home/user/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC0005/SARC0005'
 
 
 def build(lucia_inv, jason_inv=None):

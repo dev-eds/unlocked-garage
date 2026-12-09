@@ -32,7 +32,7 @@ FOREIGN = (1234567890123456789, A.FIRST)
 RANGE_POOL = {'$key': '0x04568609', '$0x9147ec30': [], PAIRS_KEY: [{'$0x7ba4461c': 17755525892020059654,
                                                                      '$0x98bab591': {'$data': '0x8e75a817'}}]}
 UI = pathlib.Path(__file__).resolve().parents[1] / 'ui' / 'app.js'
-P = '/home/helm/projects/gta-6-save/research_scratch/'
+P = '/home/user/projects/gta-6-save/research_scratch/'
 VIC = P + 'megasave/vic100/dec/sdimg_sce_sdmemory/sdimg_sce_sdmemory/memory.dat'
 EOR = P + 'timestamps/data/20261130-125040/dec/sdimg_sce_sdmemory/memory.dat'
 

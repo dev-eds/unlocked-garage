@@ -21,7 +21,7 @@ import radio as RA  # noqa: E402
 import savedit  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-GTA = '/home/helm/projects/gta-6-save'
+GTA = '/home/user/projects/gta-6-save'
 BK = GTA + '/backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC000%d/SARC000%d'
 # the owner's playthrough: SARC0001 is The Cartel Heist under way with all three towers rigged; SARC0002 has the bank
 # heist done; SARC0005 is late in the story

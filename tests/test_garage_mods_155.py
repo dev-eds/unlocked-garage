@@ -24,7 +24,7 @@ import vehicleshare
 
 J = garage.J
 M32 = 0xffffffff
-SAVES = '/home/helm/projects/gta-6-save/research_scratch/features/saves/'
+SAVES = '/home/user/projects/gta-6-save/research_scratch/features/saves/'
 GAME = SAVES + 'A6a'                     # game-written, end of story: a parked Comet S2, '80 Impaler, Chavos XS, '72 Tulip
 COMET, TULIP = 0xf01edcde, 0xa4cfd1e1    # record ids in A6a
 FREE = '72254fb4:0'                      # a free spot in A6a

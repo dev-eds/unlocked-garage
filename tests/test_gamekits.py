@@ -17,7 +17,7 @@ import money
 
 J = lambda x: (money.joaat(x) if isinstance(x, str) else x) & 0xffffffff
 TMR = 'weaponspec_tacrifle_marksman_adv'
-CATALOG = '/home/helm/sandbox/gamefiles/work/itemdb/catalog_sp.json'
+CATALOG = '/home/user/sandbox/gamefiles/work/itemdb/catalog_sp.json'
 
 
 class Recipe(unittest.TestCase):

@@ -95,7 +95,7 @@ class Garments(unittest.TestCase):
         self.assertGreaterEqual(sum(1 for g in PIECES if GN.parts(g)[4] in ('game', 'model')), 72)
 
 
-GAME = pathlib.Path('/home/helm/sandbox/gamefiles')
+GAME = pathlib.Path('/home/user/sandbox/gamefiles')
 CATALOG = GAME / 'work' / 'itemdb' / 'catalog_sp.zmt'
 TEXT = GAME / 'out' / 'text' / 'data.rpf' / 'data' / 'lang' / 'american_final.rpf'
 ROOT = pathlib.Path(__file__).resolve().parents[1]

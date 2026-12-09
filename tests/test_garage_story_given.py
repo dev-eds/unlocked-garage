@@ -16,7 +16,7 @@ import garage
 import test_garage_tracker as tt
 
 DEL_RIO, SOUTHSIDE, PERSISTENCE = 0x03a8c82a, 0x6a1e2fa5, 0x846ae545
-LATE_SAVE = '/home/helm/projects/gta-6-save/saves/SARC0005'    # ricothebold's Chapter 3 save, which owns both
+LATE_SAVE = '/home/user/projects/gta-6-save/saves/SARC0005'    # ricothebold's Chapter 3 save, which owns both
 
 
 def ledger_entries(b):

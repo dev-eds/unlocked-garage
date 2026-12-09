@@ -40,9 +40,9 @@ BASE_KIT = J('weaponkit_revolver_civilian_001')
 REVOLVER_SPEC = J('weaponspec_revolver_civilian_default')
 K_AW, K_IDS, K_CNT = '$0x767f4a33', '$0x1234eb01', '$0x1085b437'
 OTHER_AWARDS = [0xbc4dc457, 0xc3366103, 0x35dacc09]         # awards already in the save (not weapons)
-REAL = ['/home/helm/projects/gta-6-save/saves/SARC0005',
-        '/home/helm/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC0005/SARC0005',
-        '/home/helm/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC0001/SARC0001']
+REAL = ['/home/user/projects/gta-6-save/saves/SARC0005',
+        '/home/user/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC0005/SARC0005',
+        '/home/user/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC0001/SARC0001']
 
 
 def player(model):
@@ -181,7 +181,7 @@ class Table(unittest.TestCase):
             self.assertEqual(J(name), k)
 
     def test_generator_in_step_when_the_game_file_is_here(self):
-        zmt = pathlib.Path('/home/helm/sandbox/gamefiles/work/itemdb/catalog_awards_sp.zmt')
+        zmt = pathlib.Path('/home/user/sandbox/gamefiles/work/itemdb/catalog_awards_sp.zmt')
         if not zmt.is_file():
             self.skipTest("the owner's copy of the game's award catalogue")
         import importlib.util

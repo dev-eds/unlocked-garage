@@ -35,7 +35,7 @@ import garagestock as gs
 import money
 
 M32 = 0xffffffff
-REAL = '/home/helm/projects/gta-6-save/research_scratch/local_save_structure/data/decrypted-original/sdimg_sce_sdmemory/memory.dat'
+REAL = '/home/user/projects/gta-6-save/research_scratch/local_save_structure/data/decrypted-original/sdimg_sce_sdmemory/memory.dat'
 
 # Catalogue picks by tag; the hashes are fixed so each test's intent is explicit (verified against garagedata.MODELS).
 GS_DONOR = 0x08852855      # Baller: garage_seen WITH both a native stock build and a clean donor

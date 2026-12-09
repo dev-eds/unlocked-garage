@@ -1,25 +1,102 @@
-# runtime data: saves, backups and pairing files never belong in git
+# ---------------------------------------------------------------------------
+# Unlocked Garage: files that belong to a run, a build or a machine, never git
+# ---------------------------------------------------------------------------
+
+# Saves, backups, exports, sessions and settings written by the app
 data/
-build_out/
-dist/
-__pycache__/
-*.pyc
-*.spec
-.venv/
-.DS_Store
-# research notes, scratch work and save data never belong in this repo
+backups/
+exports/
+sessions/
+*.session
+last_console.json
+
+# Research, scratch work and private save fixtures
 research*/
 dev_scratch/
-backups/
 screenshots/
-# the build marker scripts/package_release.sh writes into each package: a checkout never has one
-/build.json
-relay.token
-# local checkouts or downloads of the external hash database
-gta6-hash-database*/
+save-fixtures/
+*.sav
+!tests/fixtures/**/*.sav
 
-# the Tauri shell: Rust build output and the built engine sidecar
+# Builds and packaging output
+build/
+build_out/
+dist/
+build.json
+*.spec
+*.msi
+*.msix
+*.appx
+*.dmg
+*.pkg
+*.deb
+*.rpm
+*.AppImage
+*.snap
+
+# Tauri shell: Rust output, generated files and the built engine sidecar
 src-tauri/target/
 src-tauri/gen/
 src-tauri/engine-res/savegarage-engine*
 
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.venv/
+venv/
+env/
+ENV/
+pip-wheel-metadata/
+
+# Node (the page is vendored, but tools or editors may add these)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Keys, tokens and local settings: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+relay.token
+secrets.json
+credentials.json
+
+# Editors and operating systems
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej

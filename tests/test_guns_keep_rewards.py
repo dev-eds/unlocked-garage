@@ -29,7 +29,7 @@ J = M.joaat
 MICRO, KNIFE = 'weaponspec_smg_micro_default', 'weaponspec_melee_knife_fixed'
 LITTLE_FRIEND, CURSED = 0x555e2464, 0xb8c92e0f
 MICRO_KS, KNIFE_KS = 0xfe5d2084, 0x4e4e82c8
-VIC = '/home/helm/projects/gta-6-save/research_scratch/megasave/vic100/dec/sdimg_sce_sdmemory/sdimg_sce_sdmemory/memory.dat'
+VIC = '/home/user/projects/gta-6-save/research_scratch/megasave/vic100/dec/sdimg_sce_sdmemory/sdimg_sce_sdmemory/memory.dat'
 
 
 def reward_save():

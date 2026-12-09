@@ -31,10 +31,10 @@ import money
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 M32 = 0xffffffff
 TEMPESTA, BUFFALO6, CRANE = 0x1044926f, 0x36f2d2cf, 0x5e2e6cb6
-PS5TEST = '/home/helm/projects/gta-6-save/research_scratch/ps5test-145/build/'
+PS5TEST = '/home/user/projects/gta-6-save/research_scratch/ps5test-145/build/'
 HAVE_PS5TEST = all(os.path.exists(PS5TEST + 'step%d.jsav' % i) for i in (2, 3, 4))
 # a game-written save (the owner's A6a, 'game only'): a whole-save apply needs the sections a synthetic save lacks
-GAME = '/home/helm/projects/gta-6-save/research_scratch/features/saves/A6a'
+GAME = '/home/user/projects/gta-6-save/research_scratch/features/saves/A6a'
 HAVE_GAME = os.path.exists(GAME)
 FREE, PARKED, PARKED_SPOT = '72254fb4:0', '958e300a', '82398b06:0'      # in A6a: a free spot, its Chavos XS and its spot
 # the police look goes under each model's NORMAL spec (POLICE LOOK)

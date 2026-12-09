@@ -201,7 +201,7 @@ class DetectOnlyIsNeverWritten(unittest.TestCase):
 
 
 # ---------------------------------------------------------------- the real saves (owner's playthrough A, other players)
-ROOT = '/home/helm/projects/gta-6-save/'
+ROOT = '/home/user/projects/gta-6-save/'
 A = ROOT + 'research_scratch/local_save_structure/data/decrypted-original/sdimg_SAVEDATASARC000%d/SARC000%d'
 OTHER_CH3 = ROOT + 'saves/SARC0005'                       # another player, Chapter 3, played the 1010 collab
 HUNDRED = ROOT + 'research_scratch/megasave/vic100/dec/sdimg_SAVEDATASARC0000/sdimg_SAVEDATASARC0000/SARC0000'

@@ -230,8 +230,8 @@ class HideoutWatches(unittest.TestCase):
         self.assertEqual(out, src)
 
 
-S = '/home/helm/projects/gta-6-save/saves/'
-ISSUE116 = '/home/helm/sandbox/issue116/save/SARC0001'
+S = '/home/user/projects/gta-6-save/saves/'
+ISSUE116 = '/home/user/sandbox/issue116/save/SARC0001'
 
 
 def held(b):

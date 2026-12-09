@@ -23,7 +23,7 @@ from test_equip import GLOVES, GLOVE_SLOT, LEG_A, LEG_SLOT, code
 
 SAVED = 0xe251a9c6                                          # one of the 11 saved-outfit slots
 NAME = 0xfdeffef1                                           # the WardrobeName the game-written save has there
-REAL = '/home/helm/projects/gta-6-save/saves/SARC0005'      # a player's game-written save: Jason wears e251a9c6
+REAL = '/home/user/projects/gta-6-save/saves/SARC0005'      # a player's game-written save: Jason wears e251a9c6
 SENATOR = 0x88da602e                                        # Masks Novelty 063 (garment_s01_masksnovelty_mr1_063_001), Jason's
 
 

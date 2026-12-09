@@ -204,7 +204,7 @@ class Layout(unittest.TestCase):
 
 
 # ---------------------------------------------------------------- the owner's game-written saves, when present
-ROOT = '/home/helm/projects/gta-6-save/'
+ROOT = '/home/user/projects/gta-6-save/'
 REAL = [ROOT + p for p in (
     'research_scratch/timestamps/data/20261130-125040/dec/sdimg_sce_sdmemory/memory.dat',
     'research_scratch/timestamps/data/20261130-125040/dec/sdimg_SAVEDATASARC0008/SARC0008',

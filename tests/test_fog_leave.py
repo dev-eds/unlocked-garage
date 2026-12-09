@@ -178,7 +178,7 @@ class Clear(unittest.TestCase):
 
 
 # ---------------------------------------------------------------- real saves (copies in memory; skipped when absent)
-R = '/home/helm/projects/gta-6-save/research_scratch/'
+R = '/home/user/projects/gta-6-save/research_scratch/'
 REAL = {'A0': R + 'features/saves/A0', 'A4': R + 'features/saves/A4', 'A6b': R + 'features/saves/A6b',
         'B7b': R + 'features/saves/B7b', 'PS5_145': R + 'ps5test-145/dec/mem/sdimg_sce_sdmemory/memory.dat'}
 

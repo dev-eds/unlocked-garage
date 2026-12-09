@@ -23,7 +23,7 @@ import garage
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = ROOT / 'ui' / 'app.js'
-P = '/home/helm/projects/gta-6-save/research_scratch/'
+P = '/home/user/projects/gta-6-save/research_scratch/'
 REAL = P + 'local_save_structure/data/decrypted-original/sdimg_sce_sdmemory/memory.dat'
 PARKING = P + 'local_save_structure/data/decrypted-original/sdimg_SAVEDATASARC0004/SARC0004'   # garages full, parking free
 MEGA = P + 'megasave/dec/sdimg_sce_sdmemory/sdimg_sce_sdmemory/memory.dat'                      # 40 vehicles, 2 spots free

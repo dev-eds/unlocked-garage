@@ -4,15 +4,18 @@ Copyright (C) 2026 NotHGM
 https://github.com/NotHGM/save-garage
 
 Save Garage is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
-License version 3 (see LICENSE), together with the additional terms below. It comes with no warranty.
+License version 3 (see LICENSE), together with the additional terms below. It comes with no warranty: it is provided
+"as is", and you use it at your own risk. See TERMS.md for the full terms of use.
 
 Save Garage includes work by others under the same licence: gta6-save-editor by CoreyLyu76, which Save Garage started
 from (the local service and the money editor), Garlic SaveMgr by earthonion (the PS5 connection's HTTP API, followed
 in engine/garlicmgr.py), GTA-VI-61-CheatCodes-Unlocker (formerly GTA-VI-Early-Cheats) by EizoVoid (the cheat mapping in
 engine/cheatdata.py), and ViceHex by spk-c (parts of engine/platforms.py, adapted from its engine/victory_save.py). It also includes code ported from gta6-ps5-to-victory by
 Noamb15 under the MIT License (in engine/xboxsave.py, which carries that licence's notice, and the slot files of
-engine/platforms.py). The app links to xbox-cloud-save-downloader by ardax12 (MIT) but doesn't include it. See
-CREDITS.md. Their copyright stays with them.
+engine/platforms.py), vehicle data from SaveRift's Apache-2.0 native catalog and Neon Tide's GPL-3.0-or-later
+research, GTAVIMap place data by jeanropke, and the gta6-hash-database by NotHGM (MIT). The app no longer connects to
+the Xbox cloud and does not include xbox-cloud-save-downloader by ardax12 (MIT); it links to that project only as a
+reading reference. See CREDITS.md. Their copyright stays with them.
 
 
 ARTWORK, IMAGES, FONTS AND ICONS (not covered by the GPL)
@@ -25,11 +28,17 @@ Interactive. The fonts in ui/fonts (Archivo and Onest) are under the SIL Open Fo
 Lucide under the ISC licence (ui/icons-LICENSE.txt).
 
 The 3D viewer uses three.js 0.170.0 by the three.js authors, under the MIT License, unmodified in ui/vendor/three with
-its LICENSE. No 3D model is included: View in 3D loads one from GTA VI Explorer (six.mics.dev) when the player opens it
-(engine/models3d.py); engine/models3ddata.py holds only the site's file names and sizes.
-The Garage's 3D editor decodes the Save Garage 3D assets with meshoptimizer's decoder (meshopt_decoder.mjs) by Arseny
-Kapoulkine, under the MIT License, unmodified in ui/vendor/meshoptimizer with its LICENSE.md. No model is included there
-either: the assets are read from the address the player sets.
+its LICENSE. No 3D model is included: View in 3D, the Wardrobe's previews and the Garage's showroom load Save Garage's
+3D assets from https://savegarage.dev/assets3d/ only when the player opens one. engine/models3d.py gives the address
+and the page asks for the model; nothing is bundled in the app and no model is kept on disk beyond the browser cache.
+The viewer also decodes those assets with meshoptimizer's reference decoder (meshopt_decoder_reference.js) by Arseny
+Kapoulkine, under the MIT License, unmodified in ui/vendor/meshoptimizer with its LICENSE.md.
+
+The page uses React 18.3.1 and ReactDOM 18.3.1 by Meta and its contributors (MIT), and htm (Apache-2.0), unmodified
+in ui/vendor/react, ui/vendor/react-dom and ui/vendor/htm, each with its own LICENSE. The Python engine bundles
+CPython (PSF-2.0), cryptography (Apache-2.0 OR BSD-3-Clause) and psutil (BSD-3-Clause); the Windows shell uses Tauri 2
+and the Rust crates in src-tauri/Cargo.lock (each under its own licence, mostly MIT or Apache-2.0). Full texts are in
+LICENSES/, and THIRD-PARTY-NOTICES.md lists every component, version and what it is used for.
 
 
 ADDITIONAL TERMS (GNU General Public License version 3, section 7)
@@ -65,8 +74,10 @@ please keep a link to Save Garage's support page, https://savegarage.dev/support
 people who like the original can support it. Your own support links for your own work are fine alongside it.
 
 
-OFFICIAL RELEASES
+RELEASES OF THIS FORK
 
-Official Save Garage releases are published only at https://github.com/NotHGM/save-garage/releases. Each one since
-1.30.0 is signed with Save Garage's release key, and Save Garage checks that signature before it installs an update (see "Updates" in
-the README). Builds from anywhere else are not made or checked by NotHGM.
+This is a modified version of Save Garage, published under its own name and logo as Unlocked Garage. It is not the
+official Save Garage and is not made, checked or supported by NotHGM. Releases built from this tree are version 1.0.0
+and later; the engine's self-updater is not started, so they never download or install anything by themselves.
+Official Save Garage releases remain at https://github.com/NotHGM/save-garage/releases and are the only ones NotHGM
+makes or signs.

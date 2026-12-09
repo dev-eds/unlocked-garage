@@ -24,8 +24,8 @@ import garagetracker as gt
 import savedit
 
 SCRIPT, DATA = '$0x24d043f2', '$0x45a134ec'
-BACKUP = '/home/helm/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/'
-TESTED = '/home/helm/sandbox/tracker-test/built/'
+BACKUP = '/home/user/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/'
+TESTED = '/home/user/sandbox/tracker-test/built/'
 HAVE_BACKUP = all(os.path.exists(BACKUP + 'sdimg_SAVEDATASARC000%d/SARC000%d' % (n, n)) for n in (0, 3, 4, 5))
 HAVE_TESTED = os.path.exists(TESTED + 'test.SARC0001') and os.path.exists(TESTED + 'control.SARC0001')
 

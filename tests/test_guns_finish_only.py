@@ -38,14 +38,14 @@ SEVEN = {                      # gun: its name in the game
     'weaponspec_sniper_hunter_adv': 'Shrewsbury SMS-01',
 }
 KOZLOV, HEATHEN = 'weaponspec_shotgun_auto_default', 'weaponspec_autorifle_bullpup_default'
-CATALOG = '/home/helm/sandbox/gamefiles/work/itemdb/catalog_sp.json'
+CATALOG = '/home/user/sandbox/gamefiles/work/itemdb/catalog_sp.json'
 # a player's game-written saves (one console's GUIDs throughout) holding the Girardi ES18 and the Scorpio Akulus bought
-PLAYER = '/home/helm/sandbox/untrusted/gym/ex/20261206-175125/dec/sdimg_SAVEDATASARC0002/SARC0002'
+PLAYER = '/home/user/sandbox/untrusted/gym/ex/20261206-175125/dec/sdimg_SAVEDATASARC0002/SARC0002'
 # the owner's PS5 test of 6 Dec 2026: the console's save before the edit, the edit as the page sent it, and the save as sent
-R2 = '/home/helm/sandbox/release-153-ps5-r2/work'
+R2 = '/home/user/sandbox/release-153-ps5-r2/work'
 ORIGINAL = R2 + '/orig/sdimg_SAVEDATASARC0002/dec/sdimg_SAVEDATASARC0002/SARC0002'
 TESTED = R2 + '/console/sdimg_SAVEDATASARC0002/dec/sdimg_SAVEDATASARC0002/SARC0002'
-EDIT = '/home/helm/sandbox/release-153-ps5/upload/sdimg_SAVEDATASARC0002.edit.json'
+EDIT = '/home/user/sandbox/release-153-ps5/upload/sdimg_SAVEDATASARC0002.edit.json'
 
 
 def tree(b, who, spec):

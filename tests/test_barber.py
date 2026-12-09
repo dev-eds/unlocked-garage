@@ -24,11 +24,11 @@ import player as P
 import savedit
 import storyhair as SH
 
-SAVES = '/home/helm/projects/gta-6-save/saves/'
+SAVES = '/home/user/projects/gta-6-save/saves/'
 LATE = SAVES + 'SARC0009'                                 # game-written: Lucia and Jason with barber hair, story stubble
 DEC = SAVES + 'dec.zip!sdimg_SAVEDATASARC0000/SARC0000'   # game-written: Jason's beard colour as its four shades only
 SEVERAL = SAVES + 'SARC0000 (2)'                          # edited: several hair rows per slot
-BACKUP = '/home/helm/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/'
+BACKUP = '/home/user/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/'
 BEFORE, AFTER = BACKUP + 'sdimg_SAVEDATASARC0001/SARC0001', BACKUP + 'sdimg_SAVEDATASARC0003/SARC0003'
 HAIR_SLOTS = (0x68146fbf, 0xc428c925, 0x1eeeb258, 0x104ddb0a)
 

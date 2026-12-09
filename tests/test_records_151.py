@@ -25,7 +25,7 @@ import test_activities2_race_records as R
 
 FULL = {'lines': ['races'], 'level': 'full'}
 DRONES = {'lines': ['drones'], 'level': 'full'}
-GAME = '/home/helm/projects/gta-6-save/saves/SARC0001'
+GAME = '/home/user/projects/gta-6-save/saves/SARC0001'
 EOR = R.EOR
 
 

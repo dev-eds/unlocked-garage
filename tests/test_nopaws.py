@@ -322,12 +322,12 @@ class Refusals(unittest.TestCase):
 
 
 # ---------------------------------------------------------------- real saves (read only; skipped when absent)
-ROOT = '/home/helm/projects/gta-6-save/'
+ROOT = '/home/user/projects/gta-6-save/'
 A = ROOT + 'research_scratch/local_save_structure/data/decrypted-original/sdimg_SAVEDATASARC000%d/SARC000%d'
 KILLED_SAVES = {'A2': A % (2, 2), 'A5': A % (5, 5), 'DEC': ROOT + 'research_scratch/newsaves/extracted/DECRYPTED/sdimg_SAVEDATASARC0000/SARC0000',
                 'U178': ROOT + 'saves/SARC0000', 'D1': ROOT + 'saves/SARC0001'}
 MET_SAVE = ROOT + 'research_scratch/megasave/vic100/dec/sdimg_SAVEDATASARC0000/sdimg_SAVEDATASARC0000/SARC0000'
-RESCUED = '/home/helm/sandbox/furry-rescued/sdimg_SAVEDATASARC0001/SARC0001'   # another player's, read only
+RESCUED = '/home/user/sandbox/furry-rescued/sdimg_SAVEDATASARC0001/SARC0001'   # another player's, read only
 NEVER = {'A1': A % (1, 1), 'U157': ROOT + 'saves/SARC0000 (2)', 'S5': ROOT + 'saves/SARC0005'}
 
 
@@ -338,7 +338,7 @@ def load(path):
 
 # dewrano's capture series (PS5, 6 Dec 2026; another player's saves, read only, never copied): manual saves 2 to 6 are
 # SARC0001..SARC0005 (before, running, rescued, running again from a reload of save 2, killed)
-CAPTURE = '/home/helm/sandbox/untrusted/nopaws-dewrano/sdimg_SAVEDATASARC%04d/SARC%04d'
+CAPTURE = '/home/user/sandbox/untrusted/nopaws-dewrano/sdimg_SAVEDATASARC%04d/SARC%04d'
 
 
 def cap(n):

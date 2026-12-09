@@ -24,7 +24,7 @@ import money
 import tattoodata as TD
 import tattoos as TT
 
-SAVES = '/home/helm/projects/gta-6-save/saves/'
+SAVES = '/home/user/projects/gta-6-save/saves/'
 MANY = SAVES + 'SARC0000 (2)'          # Lucia 17, Jason 16 tattoos
 OWNS = SAVES + 'SARC0005 (1)'          # Jason owns f2fb1fc8
 ROWS_ONLY = SAVES + 'SARC0000 (3)'     # 28 rows, no kit

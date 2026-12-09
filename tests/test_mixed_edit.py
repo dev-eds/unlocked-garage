@@ -26,7 +26,7 @@ import featurelib as fl  # noqa: E402
 import money  # noqa: E402
 import savedit  # noqa: E402
 
-SAVES = '/home/helm/projects/gta-6-save/'
+SAVES = '/home/user/projects/gta-6-save/'
 # the save the mixed edit found the cause on (an Outfit editor copy that adds catalogue garments), and two others
 REAL = [SAVES + 'research_scratch/newsaves/extracted/PPSA29660_Decrypted/sdimg_SAVEDATASARC0000/SARC0000',
         SAVES + 'research_scratch/local_save_structure/data/decrypted-original/sdimg_SAVEDATASARC0005/SARC0005',

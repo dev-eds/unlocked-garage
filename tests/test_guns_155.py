@@ -46,14 +46,14 @@ GPMG = 'weaponspec_heavy_gpmg_default'
 KORDELL = J('weaponkit_heavy_gpmg_character_kordell_01')
 MOLOTOV, FLASH = 'weaponspec_thrown_molotov_default', 'weaponspec_thrown_flashbang_default'
 CAMO_SLOT = 0x06ff21b4
-CATALOG = '/home/helm/sandbox/gamefiles/work/itemdb/catalog_sp.json'
-ITEMDB = pathlib.Path('/home/helm/sandbox/gamefiles/work/itemdb/catalog_sp.zmt')
-TEXT = pathlib.Path('/home/helm/sandbox/gamefiles/out/text/data.rpf/data/lang/american_final.rpf')
+CATALOG = '/home/user/sandbox/gamefiles/work/itemdb/catalog_sp.json'
+ITEMDB = pathlib.Path('/home/user/sandbox/gamefiles/work/itemdb/catalog_sp.zmt')
+TEXT = pathlib.Path('/home/user/sandbox/gamefiles/out/text/data.rpf/data/lang/american_final.rpf')
 # a player's game-written saves (20261206-175125): Jason's M306 (a loaned gun), Lucia's Molotov and Flash Grenade
-GW = '/home/helm/sandbox/untrusted/gym/ex/20261206-175125/dec/sdimg_SAVEDATASARC000%d/SARC000%d'
+GW = '/home/user/sandbox/untrusted/gym/ex/20261206-175125/dec/sdimg_SAVEDATASARC000%d/SARC000%d'
 GW1, GW2, GW0 = GW % (1, 1), GW % (2, 2), GW % (0, 0)
 # saves of unknown origin, one console's GUIDs throughout, holding the five bought (weak support only)
-BOUGHT = '/home/helm/projects/gta-6-save/saves/SARC0001'
+BOUGHT = '/home/user/projects/gta-6-save/saves/SARC0001'
 
 
 def rows(b, who):

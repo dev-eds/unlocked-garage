@@ -29,7 +29,7 @@ from money import joaat as J
 
 M32 = 0xffffffff
 REAL = tr.REAL
-LAZER_SAVE = '/home/helm/sandbox/release-1531-ps5-lazer/work/slots/sdimg_SAVEDATASARC0002/verify/sdimg_SAVEDATASARC0002/SARC0002'
+LAZER_SAVE = '/home/user/sandbox/release-1531-ps5-lazer/work/slots/sdimg_SAVEDATASARC0002/verify/sdimg_SAVEDATASARC0002/SARC0002'
 COMET7, HARDTOP = J('comet7'), 0x25fd8a86
 REBEL, BRETS = J('rebel'), 0xecb1223f
 MONTAGNE, STANIER, BISON = J('montagne'), J('stanierg2'), J('bison1800')
@@ -345,8 +345,8 @@ class Page(unittest.TestCase):
             self.assertIn(s, app)
 
 
-VEHICLES = '/home/helm/sandbox/gamefiles/out/vehicles/vehicles/vehicles.json'
-RECIPES = '/home/helm/projects/gta-6-save/twistit-Handoff-main/gta-vi-standout-native-269-recipes-2026-11-24.json'
+VEHICLES = '/home/user/sandbox/gamefiles/out/vehicles/vehicles/vehicles.json'
+RECIPES = '/home/user/projects/gta-6-save/twistit-Handoff-main/gta-vi-standout-native-269-recipes-2026-11-24.json'
 
 
 @unittest.skipUnless(os.path.exists(VEHICLES) and os.path.exists(RECIPES), "the game's vehicle data or someasshole's handoff is not on this machine")

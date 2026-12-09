@@ -17,11 +17,11 @@ from test_vehicles_all_discovered import veh_save
 
 M32 = 0xffffffff
 EXP = {'experimental': True}
-SARC5 = ('/home/helm/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/'
+SARC5 = ('/home/user/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/'
          'sdimg_SAVEDATASARC0005/SARC0005')
 # a third-party save with the reported garages: a Caracara 4x4 in Mitchel Auto Center, a Windsor Drop in Atlantic Court
 # Garage, a Thrax in Persistence Road Garage, and a '19 Buffalo and a Dubsta in the two spots of garage 72254fb4
-VICOS = '/home/helm/projects/gta-6-save/saves/test vicos/sdimg_SAVEDATASARC0000/SARC0000'
+VICOS = '/home/user/projects/gta-6-save/saves/test vicos/sdimg_SAVEDATASARC0000/SARC0000'
 
 
 def sections(b):

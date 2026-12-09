@@ -23,7 +23,7 @@ import money as M
 import player as P
 import savedit
 
-ROOT = '/home/helm/projects/gta-6-save/'
+ROOT = '/home/user/projects/gta-6-save/'
 # both characters wearing the vest, three spares each in the locker
 WORN = ROOT + 'research_scratch/timestamps/data/20261130-125040/dec/sdimg_sce_sdmemory/memory.dat'
 # Lucia wearing it with one spare; Jason's only vest is in the locker (no wardrobe row)

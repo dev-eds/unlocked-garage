@@ -19,7 +19,7 @@ puts them in the 146 family. The chain only moves on the game's own scan event (
 flags say scanned while the chain still waits.
 
 ## What the saves here show (6 Dec 2026, 83 distinct decrypted saves under saves/, research_scratch/, backups/,
-dev_scratch/ and /home/helm/sandbox)
+dev_scratch/ and /home/user/sandbox)
 
 - `wyman{kitcar,mamba,riata,transgressor,deviant}vehicle` (5e4079bb, cc5a1921, d2ab4b7d, 252dbd4a, 64cc6f26) are the
   five entries of the Collections page's Wyman group: the game text `PROG_COLLECT_EXP_WYMAN_STAT1..5` holds the car
@@ -154,7 +154,7 @@ Mamba step with 0 collected although the player sent Wyman all 4 locations. No o
 is on this machine.
 
 Survey: 619 decrypted files on this machine (saves/, backups/, research_scratch/, dev_scratch/, the app's console
-sessions, /home/helm/sandbox, /tmp), 168 distinct. Wyman's texts were read from ScriptTextMessage (d78473bf, the
+sessions, /home/user/sandbox, /tmp), 168 distinct. Wyman's texts were read from ScriptTextMessage (d78473bf, the
 {9525e813 text hash, 943db143 flags} slots) against all 1,114 English text tables of the game
 (out/text/.../american_final.rpf), so the whole thread reads, not only the keyword lines.
 
@@ -224,7 +224,7 @@ The repair asked for would un-mark the current car's shells. That's not supporte
 ### What would settle it
 
 - **Quickest, the owner's own PS5:** save C above with the 112 swept unnamed keys put back to (0, 0) (a scratch copy is
-  made by /home/helm/sandbox/wyman154-scratch/make_unsweep_test.py; not committed, not uploaded). Load it, then
+  made by /home/user/sandbox/wyman154-scratch/make_unsweep_test.py; not committed, not uploaded). Load it, then
   look for a Riata wreck at Key Lento, Southwind or Shoeless Keys and scan one. If Wyman answers "Heyy, a '70 Riata!"
   (the first-shell text), the chain counts again from the table, and the repair can be built. If he says nothing or
   repeats "came up on these Riatas", the stage is kept elsewhere, and un-marking alone won't help.

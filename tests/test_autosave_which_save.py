@@ -26,7 +26,7 @@ import app  # noqa: E402
 import savedit  # noqa: E402
 
 AUTO, MANUAL = 'sdimg_sce_sdmemory', 'sdimg_SAVEDATASARC0003'
-BACKUP = Path('/home/helm/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original')
+BACKUP = Path('/home/user/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original')
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 LOG = [{'what': 'items', 'label': 'Items added'}]
 

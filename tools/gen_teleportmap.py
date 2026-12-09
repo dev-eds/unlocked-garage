@@ -899,7 +899,7 @@ def areas(code, info, teleportdata):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--derived', default=os.environ.get('SG_GAMEFILES_DERIVED', '/home/helm/sandbox/gamefiles/derived'),
+    ap.add_argument('--derived', default=os.environ.get('SG_GAMEFILES_DERIVED', '/home/user/sandbox/gamefiles/derived'),
                     help='the folder with heights/ and map/ (default: $SG_GAMEFILES_DERIVED)')
     ap.add_argument('--out', default=str(ROOT / 'ui' / 'map'))
     a = ap.parse_args()

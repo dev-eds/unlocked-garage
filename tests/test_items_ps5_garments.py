@@ -20,7 +20,7 @@ import savedit
 import test_outfits as T
 
 J = M.joaat
-NOTES = os.environ.get('LEONIDA_NOTES', '/home/helm/projects/gta-6-save/research_scratch/leonida/notes/').rstrip('/') + '/'
+NOTES = os.environ.get('LEONIDA_NOTES', '/home/user/projects/gta-6-save/research_scratch/leonida/notes/').rstrip('/') + '/'
 NAME = re.compile(r'garment_s01_([a-z]+)_(fr1|mr1)_\d{3}_\d{3}')
 # a few the game dropped (notes/garments-rejected.json): never offered
 REJECTED = ('eaba8bc0', '82677fe6', '010dc4ee')

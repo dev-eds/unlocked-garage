@@ -25,12 +25,12 @@ import money
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 J = garage.J
 M32 = 0xffffffff
-SAVES = '/home/helm/projects/gta-6-save/research_scratch/features/saves/'
+SAVES = '/home/user/projects/gta-6-save/research_scratch/features/saves/'
 GAME = SAVES + 'A6a'                     # game-written, end of story: a parked '80 Impaler and Chavos XS
 B7A, B7B = SAVES + 'B7a', SAVES + 'B7b'  # playthrough B before and after 25 mods on the '70 Ganado
 IMPALER, CHAVOS = 0x6d5e8964, 0x958e300a  # record ids in A6a
 FREE = '72254fb4:0'                      # a free spot in A6a
-GAMEDATA = '/home/helm/sandbox/gamefiles/'
+GAMEDATA = '/home/user/sandbox/gamefiles/'
 HAVE = {p: os.path.exists(p) for p in (GAME, B7A, B7B)}
 
 

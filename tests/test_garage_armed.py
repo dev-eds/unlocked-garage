@@ -26,7 +26,7 @@ import money
 from test_garage_aircraft_call import Synthetic, _record_model_of
 
 ROOT = Path(__file__).resolve().parents[1]
-VEHICLES = '/home/helm/sandbox/gamefiles/out/vehicles/vehicles/vehicles.json'
+VEHICLES = '/home/user/sandbox/gamefiles/out/vehicles/vehicles/vehicles.json'
 LAZER, BANSHEE, BUZZARD = 0xb39b0ae6, 0xc1e908d2, 0x2f03547b
 PODS = (0xd0675fd2, 0xde2dfb5f, 0x0f8dde1e, 0xf988b214, 0xebcb1699)       # the Buzzard's 9a9019bc weapon-mount parts
 MILITARY_TRACKER, MARKER = 0x6cfddd3e, 0x41c9fac3

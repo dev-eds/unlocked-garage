@@ -285,7 +285,7 @@ class AppGate(unittest.TestCase):
 
 
 # ---------------------------------------------------------------- game-written saves (only on the owner's machine)
-SAVES = '/home/helm/projects/gta-6-save/'
+SAVES = '/home/user/projects/gta-6-save/'
 REAL = {
     'A0, Chapter 2': SAVES + 'backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC0000/SARC0000',
     'A2, Chapter 4': SAVES + 'backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC0002/SARC0002',

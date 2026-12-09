@@ -1,18 +1,19 @@
 cff-version: 1.2.0
-message: "If you use Save Garage or its findings about GTA VI saves in your work, please cite it as below."
-title: "Save Garage"
+message: "If you use Unlocked Garage, Save Garage or their findings about GTA VI saves in your work, please cite the original project as below."
+title: "Unlocked Garage (a fork of Save Garage)"
 type: software
 authors:
   - name: "NotHGM"
     website: "https://github.com/NotHGM"
 abstract: >-
-  Save Garage is a free, open-source editor for GTA VI story-mode saves on PS5. It needs no jailbreak: the save moves
-  between the PS5 and a computer through the console's own Data Transfer feature, and is decrypted and re-encrypted
-  through GarlicSaves. It edits money, ammo and guns, stats, levels, the 100% checklist, the game's story cheats and
-  more, and documents what it learned about the save format. It also opens saves from Xbox Series, VIctory and Whiplash
-  (experimental), and runs in a web browser or as a desktop app for Windows and macOS.
-version: 1.55.0
-date-released: 2026-12-07
+  Unlocked Garage is a free, open-source editor for GTA VI story-mode saves. It is a fork of Save Garage by NotHGM:
+  the editor, the 3D views and the save code are the original project's. The fork replaces the PS5 connection with
+  Garlic SaveMgr on the home network (no pairing, Data Transfer or sign-in), keeps Xbox/VIctory/Whiplash save support
+  as a file format without an Xbox cloud connection, and adds a React page and a Tauri desktop shell. It edits money,
+  ammo and guns, stats, levels, the 100% checklist, the game's story cheats and more. Keep a backup: editing a save can
+  break it.
+version: 1.0.0
+date-released: 2026-12-09
 license: GPL-3.0-only
 repository-code: "https://github.com/NotHGM/save-garage"
 url: "https://savegarage.dev"

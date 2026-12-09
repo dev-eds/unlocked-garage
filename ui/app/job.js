@@ -12,7 +12,7 @@ const STAGES = {
   download: 'Reading the saves',
   decrypt: 'Unlocking the saves',
   files: 'Reading the save files',
-  need_power: 'Waiting for Data Transfer on the PS5',
+  need_power: 'Waiting for Garlic SaveMgr on the PS5',
   choose_account: 'Which save folder?',
   encrypt: 'Packing the saves',
   upload: 'Writing the saves back',

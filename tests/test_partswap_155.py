@@ -30,11 +30,11 @@ import money
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 J = garage.J
 M32 = 0xffffffff
-SAVES = '/home/helm/projects/gta-6-save/research_scratch/features/saves/'
+SAVES = '/home/user/projects/gta-6-save/research_scratch/features/saves/'
 GAME = SAVES + 'A6a'                     # game-written, end of story: a parked Comet S2, '80 Impaler, Chavos XS, '72 Tulip
 COMET = 0xf01edcde                       # its record id in A6a
 HAVE = os.path.exists(GAME)
-GAMEFILES = pathlib.Path('/home/helm/sandbox/gamefiles')
+GAMEFILES = pathlib.Path('/home/user/sandbox/gamefiles')
 
 
 def view(b):

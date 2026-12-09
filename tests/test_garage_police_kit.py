@@ -23,7 +23,7 @@ LIGHTS_VB, LIGHTS_LHP = 0x5603ac09, 0x870403ea             # light sets: red and
 SOUND = 0xe98f6ca0
 POLICE_WORDS = (0x11111111, 0xb7ec0dd7, VBPD, 0x22222222, LIGHTS_VB) + gp.POLICE_MARKERS
 # a real save holding Save Garage's PS5-tested police Tempesta and '19 Buffalo (the 1.45.0 test build); not in the repo
-REAL = pathlib.Path('/home/helm/projects/gta-6-save/research_scratch/ps5test-145/build/SARC0000')
+REAL = pathlib.Path('/home/user/projects/gta-6-save/research_scratch/ps5test-145/build/SARC0000')
 
 
 def words_of(b, idx=0):

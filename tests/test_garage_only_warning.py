@@ -13,7 +13,7 @@ import garage
 
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 TEXT = 'This garage only holds this car; removing the car removes the garage too.'
-SAVE = Path('/home/helm/projects/gta-6-save/saves/SARC0005')     # a game-written save with both edition cars parked
+SAVE = Path('/home/user/projects/gta-6-save/saves/SARC0005')     # a game-written save with both edition cars parked
 
 
 class GarageOnly(unittest.TestCase):

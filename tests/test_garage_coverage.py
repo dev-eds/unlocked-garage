@@ -31,8 +31,8 @@ import money
 J = money.joaat
 M32 = 0xffffffff
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VEHICLES_JSON = os.environ.get('SG_VEHICLES_JSON', '/home/helm/sandbox/gamefiles/out/vehicles/vehicles/vehicles.json')
-RECIPES = os.environ.get('SG_STANDOUT_RECIPES', '/home/helm/projects/gta-6-save/twistit-Handoff-main/'
+VEHICLES_JSON = os.environ.get('SG_VEHICLES_JSON', '/home/user/sandbox/gamefiles/out/vehicles/vehicles/vehicles.json')
+RECIPES = os.environ.get('SG_STANDOUT_RECIPES', '/home/user/projects/gta-6-save/twistit-Handoff-main/'
                          'gta-vi-standout-native-269-recipes-2026-11-24.json')
 NOT_ROAD = {'Aircraft', 'Watercraft', 'Trains', 'Trailers'}
 MARKER = 0x41c9fac3

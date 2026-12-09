@@ -296,7 +296,7 @@ class Guard(unittest.TestCase):
             H._verify(t, t[:pos] + b'a187dec1' + t[pos + 8:], [(pos, STRAY, 0xa187dec1)], 'lucia', 0xa187dec1, 'keep')
 
 
-SAVE116 = '/home/helm/sandbox/issue116/save/SARC0001'
+SAVE116 = '/home/user/sandbox/issue116/save/SARC0001'
 
 
 class RealSave(unittest.TestCase):

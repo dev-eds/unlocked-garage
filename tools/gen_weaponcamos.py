@@ -39,7 +39,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG_PY = ROOT / 'engine' / 'itemcatalog.py'
-GAMEFILES = pathlib.Path('/home/helm/sandbox/gamefiles')
+GAMEFILES = pathlib.Path('/home/user/sandbox/gamefiles')
 ITEMDB = GAMEFILES / 'work/itemdb/catalog_sp.zmt'
 TEXT = GAMEFILES / 'out/text/data.rpf/data/lang/american_final.rpf'
 DECORATION = 0x2740fceb

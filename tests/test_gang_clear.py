@@ -307,10 +307,10 @@ class TrapHouse116(unittest.TestCase):
             self.assertEqual(loc(G.read(alone), TRAP)['clearWhy'], 'items_left')
 
 
-P = '/home/helm/projects/gta-6-save/'
+P = '/home/user/projects/gta-6-save/'
 SAVES = [P + 'research_scratch/features/saves/A6a', P + 'research_scratch/features/saves/B7a', P + 'saves/SARC0001',
-         P + 'saves/SARC0002', '/home/helm/sandbox/issue116/save/SARC0001']
-LULU = '/home/helm/sandbox/untrusted/watches/x/SARC0001'   # lulu1125088's save attached to #116 (not in the repository)
+         P + 'saves/SARC0002', '/home/user/sandbox/issue116/save/SARC0001']
+LULU = '/home/user/sandbox/untrusted/watches/x/SARC0001'   # lulu1125088's save attached to #116 (not in the repository)
 
 
 @unittest.skipUnless(all(os.path.exists(p) for p in SAVES), 'the game-written saves are not on this computer')

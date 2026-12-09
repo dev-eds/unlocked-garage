@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / 'engine'))
 import activities2 as A
 import featurelib as fl
 
-SAVES = Path('/home/helm/projects/gta-6-save/saves')
+SAVES = Path('/home/user/projects/gta-6-save/saves')
 PICK = {'lines': ['racechallenges'], 'level': 'full', 'unverified_ok': True}
 
 
