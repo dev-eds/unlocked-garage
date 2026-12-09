@@ -83,7 +83,7 @@ export const SECTION_META = {
     text: 'Repairs for the problems players report: a stuck shop, a broken wardrobe, a hideout that will not complete, money you cannot spend.',
   },
   send: {
-    label: 'SAVE BACK', icon: 'send', step: 3,
+    label: 'Upload / Save', icon: 'send', step: 3,
     title: 'SAVE BACK TO THE PS5',
     text: 'Save your edits, then send the edited saves back through Garlic SaveMgr. Keep GTA VI closed on the PS5 while the transfer runs.',
   },

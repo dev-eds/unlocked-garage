@@ -169,6 +169,8 @@ button { -webkit-tap-highlight-color: transparent; }
 .sg-lang select option { background: #3a2147; color: #fff; }
 
 .sg-nav-row { display: flex; align-items: flex-end; gap: 22px; margin-top: 17px; }
+.sg-tab.is-folded { font-style: italic; }
+.sg-tab.is-folded .sg-icon { opacity: .8; }
 .sg-tabs {
   flex: 1;
   min-width: 0;

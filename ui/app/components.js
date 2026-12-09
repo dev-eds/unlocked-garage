@@ -195,14 +195,19 @@ function Steps() {
 export function TabBar() {
   const s = useStore();
   const has = !!s.state?.hasSession;
+  // the tabs of the Edit step fold into one while the page is on another step (Upload / Save, Help), so the page's own
+  // step keeps the room; choosing Edit opens them again
+  const editing = EDIT_TABS.includes(s.tab);
   const tabs = has
-    ? ['overview', 'money', 'ammo', 'consumables', 'wardrobe', 'garage', 'stats', 'completion', 'world', 'teleport', 'all', 'data', 'trophies', 'fix', 'send', 'help']
+    ? (editing ? [...EDIT_TABS, 'send', 'help'] : ['edit', 'send', 'help'])
     : ['connect', 'download', 'help'];
+  const metaOf = id => id === 'edit' ? {label: 'EDIT', icon: 'sliders'} : SECTION_META[id];
+  const go = id => s.go(id === 'edit' ? 'overview' : id);
   return html`<nav className="sg-tabs" aria-label=${T('Settings')}>
     ${tabs.map(id => {
-      const m = SECTION_META[id];
-      return html`<button key=${id} type="button" className=${'sg-tab' + (s.tab === id ? ' is-current' : '')}
-        aria-current=${s.tab === id ? 'page' : 'false'} onClick=${() => s.go(id)}>
+      const m = metaOf(id);
+      return html`<button key=${id} type="button" className=${'sg-tab' + (s.tab === id ? ' is-current' : '') + (id === 'edit' ? ' is-folded' : '')}
+        aria-current=${s.tab === id ? 'page' : 'false'} onClick=${() => go(id)}>
         <${Icon} name=${m.icon}/><span>${HEAD(m.label)}</span>
       </button>`;
     })}
