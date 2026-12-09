@@ -4,10 +4,11 @@ import { useStore, useResource } from './../store.js';
 import { Button, Group, NumberField, Row, Section } from './../components.js';
 import { T, bytes, money, num, when } from './../lib.js';
 
-const moneyLabel = item => item.kind === 'bank' ? T('Bank account')
-  : item.kind === 'savings' ? T('Family Savings')
-  : item.kind === 'stash' ? T('Bed stash')
-  : item.kind === 'pending' ? T('BuckMe pending')
+const moneyWho = item => item.inv === 1 ? T('Jason') : T('Lucia');
+const moneyLabel = item => item.kind === 'bank' ? T('Bank account') + ' (' + moneyWho(item) + ')'
+  : item.kind === 'savings' ? T('Family Savings') + ' (' + moneyWho(item) + ')'
+  : item.kind === 'stash' ? T('Bed stash') + ' (' + moneyWho(item) + ')'
+  : item.kind === 'pending' ? T('BuckMe pending') + ' (' + moneyWho(item) + ')'
   : item.inv === 1 ? T('Jason\u2019s cash') : T('Lucia\u2019s cash');
 
 export function OverviewScreen() {

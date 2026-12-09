@@ -48,6 +48,6 @@ export function JobPanel({compact}) {
     <//>
     ${pct != null ? html`<div className="sg-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${pct}><span style=${{width: pct + '%'}}></span></div>` : null}
     ${err ? html`<${Row} label=${T('What went wrong')} desc=${errText(err)} tag="danger" value=${err.code || T('Error')} />` : null}
-    ${!compact && job.log?.length ? job.log.slice(-5).map((line, i) => html`<${Row} key=${i} label=${line.label || line.what || T('Step')} value=${line.to != null ? String(line.to) : ''} desc=${line.from != null ? T('Was') + ' ' + line.from : ''} />`) : null}
+    ${!compact && job.log?.length ? job.log.slice(-5).map((line, i) => html`<${Row} key=${i} label=${line.label || line.what || line.m || T('Step')} value=${line.to != null ? String(line.to) : ''} desc=${line.from != null ? T('Was') + ' ' + line.from : ''} />`) : null}
   <//>`;
 }

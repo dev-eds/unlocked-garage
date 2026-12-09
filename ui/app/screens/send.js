@@ -66,15 +66,15 @@ export function SendScreen() {
     <${Group} title=${T('SAVE A COPY ON THIS COMPUTER')}>
       <${Row} label=${T('Save an Xbox copy')} desc=${T('Writes this save as an Xbox-format zip: Save Game Data and Save Game Header. It goes back to an Xbox with the tool you use to copy saves; Unlocked Garage has no Xbox cloud connection.')}
         value=${exporting === 'xbox' ? T('Writing\u2026') : T('Zip')}>
-        <${Button} variant="small" onClick=${() => saveCopy('xbox')} disabled=${!!exporting || s.busy || running || (!st?.hasSession && !st?.selectionId)}>${T('Save')}<//>
+        <${Button} variant="small primary" onClick=${() => saveCopy('xbox')} disabled=${!!exporting || s.busy || running || (!st?.hasSession && !st?.selectionId)}>${T('Save')}<//>
       <//>
       <${Row} label=${T('Save a PS5 file')} desc=${T('Writes the unlocked save file for this computer. Open it again under Load a save from this computer, or put it back into a PS5 download with the recovery option.')}
         value=${exporting === 'ps5-file' ? T('Writing\u2026') : T('File')}>
-        <${Button} variant="small" onClick=${() => saveCopy('ps5-file')} disabled=${!!exporting || s.busy || running || (!st?.hasSession && !st?.selectionId)}>${T('Save')}<//>
+        <${Button} variant="small primary" onClick=${() => saveCopy('ps5-file')} disabled=${!!exporting || s.busy || running || (!st?.hasSession && !st?.selectionId)}>${T('Save')}<//>
       <//>
       <${Row} label=${T('Save a PS5 container')} desc=${T('Writes the encrypted file as the PS5 keeps it, for Garlic Manager on a jailbroken PS5. Needs the key file on the Connect tab.')}
         value=${exporting === 'ps5-container' ? T('Writing\u2026') : T('Container')} tag="experimental">
-        <${Button} variant="small" onClick=${() => saveCopy('ps5-container')} disabled=${!!exporting || s.busy || running || (!st?.hasSession && !st?.selectionId)}>${T('Save')}<//>
+        <${Button} variant="small primary" onClick=${() => saveCopy('ps5-container')} disabled=${!!exporting || s.busy || running || (!st?.hasSession && !st?.selectionId)}>${T('Save')}<//>
       <//>
       ${exportErr ? html`<p className="sg-error">${exportErr}</p>` : null}
     <//>
