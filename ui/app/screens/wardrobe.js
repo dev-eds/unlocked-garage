@@ -12,6 +12,30 @@ const CATS = [
   ['hair', 'Hair'], ['piercings', 'Piercings'], ['tattoos', 'Tattoos'], ['gear', 'Gear'], ['weapons', 'Weapons'],
   ['phone', 'Phone'], ['other', 'Other'],
 ];
+// the colour a swatch shows, from the game's colour name ("Pale Blue", "Dark Gray Heathe")
+const COLOUR_HEX = {
+  'off white': '#efe9dc', 'pale blue': '#aac6e6', 'light blue': '#9fd0ea', 'dark blue': '#243a6e',
+  'dark gray': '#4a4a52', 'light gray': '#c9c9d1', 'dark grey': '#4a4a52', 'light grey': '#c9c9d1',
+  'dark green': '#245a38', 'dark red': '#7d2020', 'dark brown': '#4a3220', 'dark pink': '#b25a7f',
+  white: '#f2efe6', black: '#17161c', gray: '#8b8b93', grey: '#8b8b93', silver: '#c0c0c8',
+  blue: '#3d6fd0', navy: '#20325e', red: '#c23a3a', green: '#3f8f5a', pink: '#e59ab8', purple: '#7b4fa0',
+  yellow: '#e8cf4a', orange: '#e08a3c', brown: '#6b4a30', tan: '#c9a87c', beige: '#d9c9a8', gold: '#c9a13b',
+  olive: '#6b6b2f', teal: '#2f7f80', cyan: '#54c8d8', maroon: '#5e1f2a', cream: '#efe3c2',
+  burgundy: '#6d1f2e', apricot: '#e8b27a', peach: '#f0b58f', mint: '#a9d8bd', lavender: '#b9a6d8',
+  violet: '#7d5bb5', khaki: '#b5a878', camel: '#c19a6b', charcoal: '#3a3a42', ivory: '#f3ecd8',
+  wine: '#5a1e33', rose: '#d98a9a', coral: '#e5786a', turquoise: '#40b7b0', indigo: '#3b3f8f',
+  mustard: '#c9a227', lime: '#9ec53a', sand: '#d8c39a', chocolate: '#4b2e1f',
+};
+const swatchColour = name => {
+  const c = String(name || '').trim().toLowerCase();
+  if (!c) return '#8b8b93';
+  if (COLOUR_HEX[c]) return COLOUR_HEX[c];
+  for (const word of Object.keys(COLOUR_HEX).sort((a, b) => b.length - a.length)) if (c.includes(word)) return COLOUR_HEX[word];
+  let h = 0;
+  for (let i = 0; i < c.length; i++) h = (h * 33 ^ c.charCodeAt(i)) >>> 0;
+  return `hsl(${h % 360} 45% 58%)`;
+};
+
 const TAG_TEXT = {
   game: 'Seen in a game-written save', edited: 'Only seen in edited saves', edition: 'Edition or bonus item',
   story: 'Story item', watch: 'Luxury watch', gamedata: 'From a game outfit', itemdb: "From the game's item database",
@@ -59,6 +83,7 @@ export function WardrobeScreen() {
   const [include, setInclude] = useState(false);
   const [limit, setLimit] = useState(80);
   const [view3d, setView3d] = useState(null);          // {who, item} while the 3D lightbox is open
+  const [colour, setColour] = useState({});            // family key -> the variant (colour) shown and added
   const char = items.data?.characters?.find(x => x.key === who);
   const have = useMemo(() => new Set(char?.have || []), [char]);
   const picked = s.draft.items || [];
@@ -103,6 +128,36 @@ export function WardrobeScreen() {
     return (g?.readable || '').match(/, (style\s.*)$/i)?.[1] || g?.label || it.k || '';
   };
   const has3d = it => !!thumbs.manifest?.garments_by_item?.[`${who}:${it.id}`]?.length;
+  // the game's garment without its colour and style: variants of one garment are one row with their colours
+  const baseNameOf = it => {
+    const g = names.get(it.id);
+    const full = (g?.readable || '').replace(/,\s*style\s.*$/i, '');
+    return full.replace(/\s*\([^)]*\)\s*$/, '').trim();
+  };
+  const styleOf = it => {
+    const g = names.get(it.id);
+    return (g?.readable || '').match(/, (style\s.*)$/i)?.[1] || '';
+  };
+  const colourOf = it => {
+    const g = names.get(it.id);
+    const full = g?.readable || '';
+    return (full.match(/\(([^)]*)\)/)?.[1] || '').trim();
+  };
+  const familyKey = it => {
+    const base = baseNameOf(it), g = names.get(it.id);
+    return base ? `${base}|${g?.type || ''}|${it.cat}` : `id:${it.id}`;
+  };
+  const families = useMemo(() => {
+    const out = [], at = new Map();
+    for (const it of list) {
+      const key = familyKey(it);
+      let f = at.get(key);
+      if (!f) { f = {key, name: baseNameOf(it) || nameOf(it), variants: []}; at.set(key, f); out.push(f); }
+      f.variants.push(it);
+    }
+    return out;
+  }, [list, names]);
+  const selectedOf = f => f.variants.find(v => v.id === colour[f.key]) || f.variants[0];
   const picOf = it => {
     const set = thumbs.sets[who];
     if (!thumbs.base || !set?.has(it.id)) return null;
@@ -130,7 +185,7 @@ export function WardrobeScreen() {
       <${Row} label=${T('Include story items and watches')} desc=${T('A mission can get stuck when its outfit is already owned. Gang hideouts hand out luxury watches, and owning one first may stop a hideout\u2019s watch counting as picked up.')}>
         <${Toggle} on=${include} onChange=${setInclude} label=${T('Include story items and watches')}/>
       <//>
-      <${Row} label=${T('Items found')} desc=${T('Only items this character does not own and has not picked are shown.')} value=${num(list.length)} />
+      <${Row} label=${T('Items found')} desc=${T('Only items this character does not own and has not picked are shown. Colours of one garment share a row.')} value=${num(families.length)} />
       <${Row} label=${T('Search')} desc=${T('Type a name, a kind or a category. Plurals and accents are forgiven.')}>
         <${TextField} value=${q} onChange=${v => { setQ(v); setLimit(80); }} placeholder=${T('Search clothes and gear')} width=${220}/>
       <//>
@@ -138,14 +193,25 @@ export function WardrobeScreen() {
     ${items.error || catalog.error ? html`<p className="sg-error">${(items.error || catalog.error).message}</p>` : null}
     ${items.loading || catalog.loading ? html`<${Loading}/>` : null}
     ${list.length ? html`<${Group} title=${(who === 'lucia' ? 'LUCIA' : 'JASON') + ' \u00b7 ' + T('ADD ITEMS')}>
-      ${list.slice(0, limit).map(it => html`<${Row} key=${it.id} leading=${picOf(it)} label=${nameOf(it)}
-        sub=${[variantOf(it), sentence(it.cat), it.k].filter(Boolean).join(' \u00b7 ')}
-        desc=${(tagText(it) || T('Added the way research saves write it.')) + ' ' + T('Nothing is worn or fitted; do that in the game.')}
-        tag=${tagOf(it)}>
-        ${has3d(it) ? html`<${Button} variant="small" onClick=${e => { e.stopPropagation(); setView3d({who, item: it}); }}>3D<//>` : null}
-        <${Button} variant="small" onClick=${() => s.setters.toggleItem(who, it.id)}>${pickedIds.has(it.id) ? T('Picked') : T('Add')}<//>
-      <//>`)}
-      ${list.length > limit ? html`<${Row} label=${T('Show more')} value=${num(list.length - limit) + ' ' + T('more')}>
+      ${families.slice(0, limit).map(f => {
+        const it = selectedOf(f), variant = colourOf(it) || variantOf(it);
+        const pics = f.variants.length > 1 ? html`<span className="sg-swatches" role="group" aria-label=${T('Colours')}>
+          ${f.variants.map(v => html`<button key=${v.id} type="button" className=${'sg-swatch' + (v.id === it.id ? ' is-on' : '')}
+            style=${{'--sw': swatchColour(colourOf(v) || variantOf(v))}}
+            title=${[colourOf(v), styleOf(v)].filter(Boolean).join(', ') || nameOf(v)}
+            aria-label=${[colourOf(v), styleOf(v)].filter(Boolean).join(', ') || nameOf(v)} aria-pressed=${v.id === it.id}
+            onClick=${e => { e.stopPropagation(); setColour(c => ({...c, [f.key]: v.id})); }}></button>`)}
+        </span>` : null;
+        return html`<${Row} key=${f.key} leading=${picOf(it)} label=${f.name}
+          sub=${[variant, sentence(it.cat), f.variants.length > 1 ? `${num(f.variants.length)} ${T('colours')}` : ''].filter(Boolean).join(' \u00b7 ')}
+          desc=${(tagText(it) || T('Added the way research saves write it.')) + ' ' + T('Nothing is worn or fitted; do that in the game.')}
+          tag=${tagOf(it)}>
+          ${pics}
+          ${has3d(it) ? html`<${Button} variant="small" onClick=${e => { e.stopPropagation(); setView3d({who, item: it}); }}>3D<//>` : null}
+          <${Button} variant="small" onClick=${() => s.setters.toggleItem(who, it.id)}>${pickedIds.has(it.id) ? T('Picked') : T('Add')}<//>
+        <//>`;
+      })}
+      ${families.length > limit ? html`<${Row} label=${T('Show more')} value=${num(families.length - limit) + ' ' + T('more')}>
         <${Button} variant="small" onClick=${() => setLimit(n => n + 120)}>${T('Show more')}<//>
       <//>` : null}
     <//>` : (!items.loading && !catalog.loading ? html`<p className="sg-empty">${T('Nothing matches. Try another word or category.')}</p>` : null)}

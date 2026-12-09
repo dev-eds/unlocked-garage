@@ -319,6 +319,11 @@ button { -webkit-tap-highlight-color: transparent; }
   letter-spacing: .002em;
 }
 .sg-row-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-3); font-size: 10px; }
+.sg-swatches { display: inline-flex; align-items: center; gap: 5px; margin-inline-end: 6px; flex-wrap: wrap; max-width: 220px; }
+.sg-swatch { width: 18px; height: 18px; padding: 0; border-radius: 50%; cursor: pointer; border: 1px solid rgb(255 255 255 / .45);
+  background: var(--sw, #8b8b93); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .18); }
+.sg-swatch.is-on { outline: 2px solid #fff; outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) { .sg-swatch:hover { transform: scale(1.15); } }
 .sg-row-pic { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; background: rgb(255 255 255 / .06); flex: none; }
 .sg-row-value { display: flex; align-items: center; justify-content: flex-end; gap: 7px; min-width: 0; color: #fff; }
 .sg-row-text { font-size: 12px; color: rgba(255, 255, 255, .9); white-space: nowrap; }
