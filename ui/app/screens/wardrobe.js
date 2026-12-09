@@ -1,5 +1,5 @@
 // Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-import { useMemo, useState } from './../html.js';
+import { useEffect, useMemo, useState } from './../html.js';
 import { html } from './../html.js';
 import { useStore, useResource } from './../store.js';
 import { Button, Group, Loading, Row, Section, Select, TextField, Toggle } from './../components.js';
@@ -17,11 +17,38 @@ const TAG_TEXT = {
   anycamo: 'A camo for any gun',
 };
 
+// the game's own name for a garment (engine/garments.py), and the wardrobe thumbnails from the 3D assets
+function useGarmentNames() {
+  const res = useResource('garments', '/api/garments');
+  return useMemo(() => new Map((res.data?.garments || []).map(g => [g.id, g])), [res.data]);
+}
+function useThumbs() {
+  const [thumbs, setThumbs] = useState({base: '', sets: {lucia: new Set(), jason: new Set()}});
+  useEffect(() => {
+    let dead = false;
+    (async () => {
+      try {
+        const m = await (await fetch('/api/models3d', {cache: 'no-store'})).json();
+        const base = m?.assets?.base;
+        if (!base || dead) return;
+        const r = await fetch(new URL('thumbs/manifest.json', base).href,
+          {credentials: 'omit', referrerPolicy: 'no-referrer', mode: 'cors', cache: 'no-cache'});
+        const j = r.ok ? await r.json() : null;
+        if (!dead) setThumbs({base, sets: {lucia: new Set(j?.items?.lucia || []), jason: new Set(j?.items?.jason || [])}});
+      } catch { /* no thumbnails: the rows keep their names */ }
+    })();
+    return () => { dead = true; };
+  }, []);
+  return thumbs;
+}
+
 export function WardrobeScreen() {
   const s = useStore();
   const file = s.slot ? encodeURIComponent(s.slot) : '';
   const catalog = useResource('catalog', '/api/items/catalog');
   const items = useResource('items', '/api/items?file=' + file);
+  const names = useGarmentNames();
+  const thumbs = useThumbs();
   const [who, setWho] = useState('lucia');
   const [cat, setCat] = useState('');
   const [q, setQ] = useState('');
@@ -39,10 +66,11 @@ export function WardrobeScreen() {
       if (!include && (it.tg || []).some(t => t === 'story' || t === 'watch')) return false;
       if (have.has(it.id) || pickedIds.has(it.id)) return false;
       if (!words.length) return true;
-      const hay = [it.t, it.k, it.cat, ...(it.tg || [])].join(' ').toLowerCase();
+      const g = names.get(it.id);
+      const hay = [it.t, it.k, it.cat, ...(it.tg || []), g?.readable, g?.label].filter(Boolean).join(' ').toLowerCase();
       return words.every(w => hay.includes(w));
     });
-  }, [catalog.data, cat, q, include, have, pickedIds]);
+  }, [catalog.data, cat, q, include, have, pickedIds, names]);
   const addAll = () => {
     if (!char) return;
     const free = Math.max(0, (items.data?.itemMax || 4096) - (char.items || 0));
@@ -60,6 +88,22 @@ export function WardrobeScreen() {
     return 'experimental';
   };
   const tagText = it => (it.tg || []).map(t => TAG_TEXT[t]).filter(Boolean).join(' \u00b7 ');
+  // the game's name for the item (e.g. "247 Truck Tank (White)"), its variant, and its picture from the 3D assets
+  const nameOf = it => {
+    const g = names.get(it.id);
+    return (g?.readable || '').replace(/,\s*style\s.*$/i, '') || g?.label || it.t || [sentence(it.cat), it.k].filter(Boolean).join(' \u00b7 ') || it.id;
+  };
+  const variantOf = it => {
+    const g = names.get(it.id);
+    return (g?.readable || '').match(/, (style\s.*)$/i)?.[1] || g?.label || it.k || '';
+  };
+  const picOf = it => {
+    const set = thumbs.sets[who];
+    if (!thumbs.base || !set?.has(it.id)) return null;
+    return html`<img className="sg-row-pic" src=${new URL(`thumbs/${who}/${it.id}.webp`, thumbs.base).href}
+      alt="" loading="lazy" decoding="async" crossorigin="anonymous"
+      onError=${e => { e.currentTarget.style.visibility = 'hidden'; }} />`;
+  };
   return html`<${Section} title="WARDROBE AND GEAR" blurb="Add clothing in every colour, makeup, hair, tattoos, phone cases and mods, weapons and parts to Lucia or Jason. Nothing is worn or fitted: do that in the game."
     actions=${html`<${Button} variant="small" onClick=${addAll} disabled=${!list.length || !char}>${T('Add all shown')}<//>`}>
     <${Group} title=${T('PICK A CHARACTER')}>
@@ -88,7 +132,8 @@ export function WardrobeScreen() {
     ${items.error || catalog.error ? html`<p className="sg-error">${(items.error || catalog.error).message}</p>` : null}
     ${items.loading || catalog.loading ? html`<${Loading}/>` : null}
     ${list.length ? html`<${Group} title=${(who === 'lucia' ? 'LUCIA' : 'JASON') + ' \u00b7 ' + T('ADD ITEMS')}>
-      ${list.slice(0, limit).map(it => html`<${Row} key=${it.id} label=${it.t || it.id} sub=${[sentence(it.cat), it.k].filter(Boolean).join(' \u00b7 ')}
+      ${list.slice(0, limit).map(it => html`<${Row} key=${it.id} leading=${picOf(it)} label=${nameOf(it)}
+        sub=${[variantOf(it), sentence(it.cat), it.k].filter(Boolean).join(' \u00b7 ')}
         desc=${(tagText(it) || T('Added the way research saves write it.')) + ' ' + T('Nothing is worn or fitted; do that in the game.')}
         tag=${tagOf(it)}>
         <${Button} variant="small" onClick=${() => s.setters.toggleItem(who, it.id)}>${pickedIds.has(it.id) ? T('Picked') : T('Add')}<//>
@@ -99,7 +144,7 @@ export function WardrobeScreen() {
     <//>` : (!items.loading && !catalog.loading ? html`<p className="sg-empty">${T('Nothing matches. Try another word or category.')}</p>` : null)}
     ${picked.length ? html`<${Group} title=${T('PICKED ITEMS')}>
       ${picked.map(x => html`<${Row} key=${x.owner + ':' + x.item} label=${x.owner === 'jason' ? T('Jason') : T('Lucia')}
-        sub=${catalog.data?.items?.find(i => i.id === x.item)?.t || x.item}
+        sub=${nameOf(catalog.data?.items?.find(i => i.id === x.item) || {id: x.item})}
         desc=${T('Click to drop this pick.')}>
         <${Button} variant="small" onClick=${() => s.setters.toggleItem(x.owner, x.item)}>${T('Drop')}<//>
       <//>`)}

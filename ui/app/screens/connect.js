@@ -194,7 +194,7 @@ export function ConnectScreen() {
     <//>` : null}
     ${err ? html`<p className="sg-error">${err}</p>` : null}
 
-    <${Group} title=${T('SAVE ON THIS COMPUTER')}>
+    <${Group} title=${T('LOAD A SAVE FROM THIS COMPUTER')}>
       <${OpenSave} desc=${T('Open a save file without a PS5 connection. PS5, Xbox, VIctory and Whiplash saves and zips are all read.')} />
     <//>
 
