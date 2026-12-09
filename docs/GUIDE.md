@@ -14,12 +14,17 @@ at the end, then the app's **Help** tab.
 > app's backup until the edited save has loaded in the game. Use at your own
 > risk; see [TERMS.md](../TERMS.md).
 
+> [!IMPORTANT]
+> **The PS5 must be jailbroken** to run Garlic SaveMgr and download or write the
+> save. Unlocked Garage cannot do that on a stock console. Xbox, VIctory and
+> Whiplash saves can still be opened as files on the PC.
+
 ## 1. What you need
 
-- A PS5 with **GTA VI** (PPSA01547, PPSA38500 or PPSA29660) and **Garlic SaveMgr**
+- A **jailbroken PS5** with **GTA VI** (PPSA01547, PPSA38500 or PPSA29660) and **Garlic SaveMgr**
   running on it. It is installed from
   [earthonion/garlic-savemgr](https://github.com/earthonion/garlic-savemgr); follow
-  that project's README.
+  that project's README. A stock console cannot run Garlic SaveMgr, so it cannot download or write the save.
 - A Windows 10/11 PC, a Mac, or a Linux computer on the **same home network** as
   the PS5.
 - Unlocked Garage 1.0.0 or later. Start it from the installer, the portable

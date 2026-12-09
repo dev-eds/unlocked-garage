@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>Edit your GTA VI story save. PS5 through Garlic SaveMgr. No jailbreak, no pairing, no sign-in.</b>
+  <b>Edit your GTA VI story save. PS5 through Garlic SaveMgr on a jailbroken console. No pairing, no sign-in.</b>
 </p>
 
 <p align="center">
@@ -16,7 +16,8 @@ Unlocked Garage is a free, open-source editor for **GTA VI story-mode saves**. I
 the save code and the credits of [Save Garage](https://github.com/NotHGM/save-garage) by NotHGM, and replaces the PS5
 connection with **[Garlic SaveMgr](https://github.com/earthonion/garlic-savemgr)** on your home network.
 
-- **PS5:** read and write saves through Garlic SaveMgr. No jailbreak for the save itself, no pairing and no sign-in.
+- **PS5:** read and write saves through Garlic SaveMgr. **The console must be jailbroken** to run Garlic SaveMgr and
+  download or write the save. There is no pairing and no sign-in.
 - **Xbox Series, VIctory and Whiplash:** read and write their save formats as files. There is no Xbox cloud
   connection: the edited files go back with the tool you use to copy saves.
 - **A new settings-style page:** a React UI with a 3D wardrobe preview, car pictures and showroom previews, money,
@@ -25,6 +26,11 @@ connection with **[Garlic SaveMgr](https://github.com/earthonion/garlic-savemgr)
   optional key file only when you ask, and loads 3D assets only when you open a 3D view.
 - **No self-updater:** this fork never checks GitHub for a release, never downloads one and never installs one by
   itself.
+
+> [!IMPORTANT]
+> **A jailbroken PS5 is required for the console side.** Garlic SaveMgr runs on the console as homebrew; Unlocked
+> Garage cannot download or write a PS5 save on a stock console. The PC side runs normally, and Xbox, VIctory and
+> Whiplash saves can be opened as files without a jailbroken PS5.
 
 <p align="center">
   <img src="assets/screens/react/overview.webp" alt="Unlocked Garage's new Overview: the open manual save, the bank and each character's cash, and the completion progress" width="100%">
@@ -103,7 +109,7 @@ PS5. Keep a backup and test one change at a time.
 
 ## Quick start
 
-1. **Start Garlic SaveMgr on the PS5** and note the address it shows (`http://<PS5-IP>:8082`).
+1. **Start Garlic SaveMgr on the jailbroken PS5** and note the address it shows (`http://<PS5-IP>:8082`).
 2. **Open Unlocked Garage.** The Windows installer opens it in its own window. From source, run
    `python engine/main.py --open`; the page opens at `http://127.0.0.1:7283`.
 3. **Connect.** On **CONNECT**, click **Find consoles**, or type the address and click **Connect**.
@@ -122,7 +128,7 @@ The full tutorial, with the PC copy, Xbox port, restore and troubleshooting, is 
 
 ### Load a save from the PS5
 
-1. Start **Garlic SaveMgr** on the PS5 and keep it on the same home network as the computer.
+1. Start **Garlic SaveMgr** on the **jailbroken PS5** and keep it on the same home network as the computer.
 2. In GTA VI, save to a **manual slot** if you can, then go to the PS5 home screen.
 3. On **CONNECT**, click **Find consoles**. If nothing is found, type the address and click **Connect**.
 4. Set up the **key file** if the panel says it is missing.
@@ -164,7 +170,7 @@ buttons currently cover Xbox and PS5 files.
 
 | Platform | Read | Write | How it goes back |
 |---|---|---|---|
-| **PS5** (PPSA01547, PPSA38500, PPSA29660) | Yes | Yes | Garlic SaveMgr on the home network |
+| **PS5** (PPSA01547, PPSA38500, PPSA29660) | Yes | Yes | Garlic SaveMgr on a **jailbroken** console, over the home network |
 | **Xbox Series** | Yes | Yes | `Save Game Data` + `Save Game Header`, copied by your own tool |
 | **VIctory** | Yes | Via the API (`/api/platform/export`) | VIctory import zip or slot folder |
 | **Whiplash** | Yes | Via the API (`/api/platform/export`) | Whiplash backup or slot folder |
