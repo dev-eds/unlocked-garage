@@ -190,8 +190,8 @@ The Tauri build produces:
 - `src-tauri/target/release/bundle/msi/Unlocked Garage_1.0.0_x64_en-US.msi`
 - `src-tauri/target/release/bundle/nsis/Unlocked Garage_1.0.0_x64-setup.exe`
 
-The installers are unsigned, so SmartScreen may warn. The app installs for the current user without administrator
-rights. If Windows Firewall asks, allow it on **private networks** so it can reach Garlic SaveMgr.
+The installers are unsigned, so SmartScreen may warn. The NSIS setup is the per-user install; the MSI may ask for
+administrator rights. If Windows Firewall asks, allow it on **private networks** so it can reach Garlic SaveMgr.
 
 ### From source
 
