@@ -1,6 +1,6 @@
 // Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The 3D preview of a wardrobe item, shown in the page's right-hand detail pane: the game's model from the 3D assets
-// (viewer3d.js, three.js), with the Simple / Normal / High quality the rest of the app remembers.
+// (viewer3d.js, three.js). The quality control lives in the pane, below the item's title.
 import { useEffect, useRef, useState } from './html.js';
 import { html } from './html.js';
 import { T } from './lib.js';
@@ -17,16 +17,22 @@ function loadManifest(base) {
 
 const LEVELS = [['simple', 'Simple'], ['web', 'Normal'], ['hd', 'High']];
 
-export function Detail3D({model}) {
+export function QualitySelect({quality, onChange}) {
+  return html`<label className="sg3d-quality"><span>${T('3D quality')}</span>
+    <select value=${quality} onChange=${e => onChange(e.currentTarget.value)}>
+      ${LEVELS.map(([v, label]) => html`<option key=${v} value=${v}>${T(label)}</option>`)}
+    </select>
+  </label>`;
+}
+
+export function Detail3D({model, quality = 'web'}) {
   const {who, item, base} = model;
   const host = useRef(null);
-  const [quality, setQuality] = useState(() => window.SGQuality3D?.current?.() || 'web');
   const [state, setState] = useState('loading');
-  const [error, setError] = useState('');
 
   useEffect(() => {
     let dead = false, viewer = null;
-    setState('loading'); setError('');
+    setState('loading');
     (async () => {
       await new Promise(r => setTimeout(r, 140));      // sweeping the list: only the row the pointer rests on loads
       if (dead) return;
@@ -47,8 +53,8 @@ export function Detail3D({model}) {
       await viewer.show({url: new URL(file, base).href, meshopt: true});
       if (dead) { try { viewer.dispose(); } catch { /* already gone */ } return; }
       setState('ready');
-    })().catch(e => {
-      if (!dead) { setError(String(e?.message || e)); setState('error'); }
+    })().catch(() => {
+      if (!dead) setState('error');
     });
     return () => {
       dead = true;
@@ -57,20 +63,11 @@ export function Detail3D({model}) {
     };
   }, [who, item.id, item.n, quality, base]);
 
-  const choose = q => { try { window.SGQuality3D?.choose?.(q); } catch { /* a page without the setting */ } setQuality(q); };
-
   return html`<div className="sg-detail-3d">
     <div className="sg3d-stage" ref=${host} data-state=${state}>
       ${state === 'loading' ? html`<p className="sg3d-note">${T('Loading the 3D model\u2026')}</p>` : null}
       ${state === 'none' ? html`<p className="sg3d-note">${T('No 3D model for this item yet.')}</p>` : null}
       ${state === 'error' ? html`<p className="sg3d-note">${T('The 3D model could not be loaded.')}</p>` : null}
-    </div>
-    <div className="sg3d-foot">
-      <label className="sg3d-quality"><span>${T('3D quality')}</span>
-        <select value=${quality} onChange=${e => choose(e.currentTarget.value)}>
-          ${LEVELS.map(([v, label]) => html`<option key=${v} value=${v}>${T(label)}</option>`)}
-        </select>
-      </label>
     </div>
   </div>`;
 }

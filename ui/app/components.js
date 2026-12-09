@@ -4,7 +4,7 @@ import { createElement, Fragment, useEffect, useMemo, useRef, useState } from '.
 import { html } from './html.js';
 import { useStore } from './store.js';
 import { SECTION_META, STEPS, EDIT_TABS } from './meta.js';
-import { Detail3D } from './view3d.js';
+import { Detail3D, QualitySelect } from './view3d.js';
 import { T, nf, riskText, riskTone, sentence } from './lib.js';
 
 const HEAD = s => T(sentence(String(s)));
@@ -38,7 +38,7 @@ export function Toggle({on, onChange, label, disabled}) {
 }
 
 export function Row({
-  id, label, sub, value, desc, tag, children, onClick, disabled, leading, trailing, className = '',
+  id, label, sub, value, desc, tag, children, onClick, disabled, leading, trailing, className = '', hoverDetail = true,
 }) {
   const s = useStore();
   const key = id || String(label);
@@ -48,7 +48,7 @@ export function Row({
   }, [s.rowActive, key]);
   const activate = () => {
     s.setRowActive(key);
-    if (desc || tag) s.showDetail({title: label, text: desc || '', tag});
+    if (hoverDetail && (desc || tag)) s.showDetail({title: label, text: desc || '', tag});
   };
   return html`<div className=${'sg-row' + (active ? ' is-active' : '') + (disabled ? ' is-disabled' : '') + (className ? ' ' + className : '')}
       data-row=${key} data-label=${label} data-desc=${desc || ''}
@@ -253,11 +253,14 @@ function Header() {
 function Detail() {
   const s = useStore();
   const d = s.detail || {};
+  const [quality, setQuality] = useState(() => window.SGQuality3D?.current?.() || 'web');
+  const chooseQuality = q => { try { window.SGQuality3D?.choose?.(q); } catch { /* a page without the setting */ } setQuality(q); };
   return html`<aside className="sg-detail" aria-live="polite">
     <div className="sg-detail-inner">
-      ${d.model ? html`<${Detail3D} model=${d.model} />` : null}
+      ${d.model ? html`<${Detail3D} model=${d.model} quality=${quality} />` : null}
       ${d.tag ? html`<${RiskTag} risk=${d.tag}/>` : null}
       <h2>${HEAD(d.title || '')}</h2>
+      ${d.model ? html`<div className="sg3d-quality-row"><${QualitySelect} quality=${quality} onChange=${chooseQuality} /></div>` : null}
       ${d.text ? html`<p>${T(d.text)}</p>` : null}
     </div>
   </aside>`;

@@ -651,6 +651,7 @@ html[dir="rtl"] .sg-left { padding: 0 0 40px 16px; }
 html[dir="rtl"] .sg-title h1::after { background: linear-gradient(270deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .28) 62%, transparent); }
 
 /* the 3D preview in the detail pane */
+.sg3d-quality-row { margin: 2px 0 12px; color: var(--ink-3); font-size: 12px; }
 .sg-detail-3d { display: grid; gap: 6px; margin: 0 0 14px; }
 .sg-detail-3d .sg3d-stage { height: min(38vh, 300px); border-radius: 12px; overflow: hidden; }
 .sg-detail-3d .sg3d-foot { padding: 0; }

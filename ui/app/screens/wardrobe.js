@@ -102,7 +102,8 @@ export function WardrobeScreen() {
   const addAll = () => {
     if (!char) return;
     const free = Math.max(0, (items.data?.itemMax || 4096) - (char.items || 0));
-    const eligible = list.filter(it => ['tops', 'bottoms', 'shoes', 'underwear', 'hats', 'glasses', 'jewellery', 'bags', 'cosmetics', 'piercings', 'other'].includes(it.cat));
+    const wear = it => it.c === 'LJ' || (who === 'lucia' ? it.c === 'L' : it.c === 'J');
+    const eligible = list.filter(it => wear(it) && ['tops', 'bottoms', 'shoes', 'underwear', 'hats', 'glasses', 'jewellery', 'bags', 'cosmetics', 'piercings', 'other'].includes(it.cat));
     const take = eligible.slice(0, free).map(it => ({owner: who, item: it.id}));
     if (!take.length) return;
     if (!window.confirm(`${T('Add')} ${num(take.length)} ${T('items to')} ${who === 'lucia' ? 'Lucia' : 'Jason'}? ${T('Save edits to apply them.')}`)) return;
@@ -129,7 +130,7 @@ export function WardrobeScreen() {
   // a garment (and its 3D model) as the page's detail, when a row or one of its colours is clicked; an item without a
   // model says so in the pane
   const modelDetail = (f, it) => ({title: f.name, text: describe(it), tag: tagOf(it),
-    ...(thumbs.base ? {model: {who, item: it, base: thumbs.base}} : {})});
+    ...(thumbs.base ? {model: {who: charOf(it), item: it, base: thumbs.base}} : {})});
   const showFamily = (f, it) => { s.setRowActive(f.name); s.showDetail(modelDetail(f, it)); };
   // the game's garment without its colour and style: variants of one garment are one row with their colours
   const baseNameOf = it => {
@@ -148,8 +149,11 @@ export function WardrobeScreen() {
   };
   const familyKey = it => {
     const base = baseNameOf(it), g = names.get(it.id);
-    return base ? `${base}|${g?.type || ''}|${it.cat}` : `id:${it.id}`;
+    return base ? `${base}|${g?.type || ''}|${it.cat}|${it.c || ''}` : `id:${it.id}`;
   };
+  // the character a catalogue entry is for: the assets and the wardrobe keep them apart
+  const charOf = it => it.c === 'J' ? 'jason' : it.c === 'L' ? 'lucia' : who;
+  const charLabel = it => it.c === 'J' ? T('Jason') : it.c === 'L' ? T('Lucia') : '';
   const families = useMemo(() => {
     const out = [], at = new Map();
     for (const it of list) {
@@ -206,11 +210,11 @@ export function WardrobeScreen() {
             onClick=${e => { e.stopPropagation(); setColour(c => ({...c, [f.key]: v.id})); showFamily(f, v); }}></button>`)}
         </span>` : null;
         return html`<${Row} key=${f.key} leading=${picOf(it)} label=${f.name}
-          sub=${[variant, sentence(it.cat), f.variants.length > 1 ? `${num(f.variants.length)} ${T('colours')}` : ''].filter(Boolean).join(' \u00b7 ')}
-          desc=${describe(it)} tag=${tagOf(it)}
+          sub=${[charLabel(it), variant, sentence(it.cat), f.variants.length > 1 ? `${num(f.variants.length)} ${T('colours')}` : ''].filter(Boolean).join(' \u00b7 ')}
+          desc=${describe(it)} tag=${tagOf(it)} hoverDetail=${false}
           onClick=${() => showFamily(f, it)}>
           ${pics}
-          <${Button} variant="small" onClick=${e => { e.stopPropagation(); s.setters.toggleItem(who, it.id); }}>${pickedIds.has(it.id) ? T('Picked') : T('Add')}<//>
+          <${Button} variant="small" onClick=${e => { e.stopPropagation(); s.setters.toggleItem(charOf(it), it.id); }}>${picked.some(x => x.owner === charOf(it) && x.item === it.id) ? T('Picked') : T('Add')}<//>
         <//>`;
       })}
       ${families.length > limit ? html`<${Row} label=${T('Show more')} value=${num(families.length - limit) + ' ' + T('more')}>
