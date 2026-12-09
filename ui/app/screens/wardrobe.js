@@ -211,8 +211,8 @@ export function WardrobeScreen() {
         </span>` : null;
         return html`<${Row} key=${f.key} leading=${picOf(it)} label=${f.name}
           sub=${[charLabel(it), variant, sentence(it.cat), f.variants.length > 1 ? `${num(f.variants.length)} ${T('colours')}` : ''].filter(Boolean).join(' \u00b7 ')}
-          desc=${describe(it)} tag=${tagOf(it)} hoverDetail=${false}
-          onClick=${() => showFamily(f, it)}>
+          desc=${describe(it)} tag=${tagOf(it)}
+          onActivate=${() => modelDetail(f, it)} onClick=${() => showFamily(f, it)}>
           ${pics}
           <${Button} variant="small" onClick=${e => { e.stopPropagation(); s.setters.toggleItem(charOf(it), it.id); }}>${picked.some(x => x.owner === charOf(it) && x.item === it.id) ? T('Picked') : T('Add')}<//>
         <//>`;

@@ -38,7 +38,8 @@ export function Toggle({on, onChange, label, disabled}) {
 }
 
 export function Row({
-  id, label, sub, value, desc, tag, children, onClick, disabled, leading, trailing, className = '', hoverDetail = true,
+  id, label, sub, value, desc, tag, children, onClick, onActivate, disabled, leading, trailing, className = '',
+  hoverDetail = true,
 }) {
   const s = useStore();
   const key = id || String(label);
@@ -48,7 +49,9 @@ export function Row({
   }, [s.rowActive, key]);
   const activate = () => {
     s.setRowActive(key);
-    if (hoverDetail && (desc || tag)) s.showDetail({title: label, text: desc || '', tag});
+    const d = onActivate ? onActivate() : null;
+    if (d) s.showDetail(d);
+    else if (hoverDetail && (desc || tag)) s.showDetail({title: label, text: desc || '', tag});
   };
   return html`<div className=${'sg-row' + (active ? ' is-active' : '') + (disabled ? ' is-disabled' : '') + (className ? ' ' + className : '')}
       data-row=${key} data-label=${label} data-desc=${desc || ''}

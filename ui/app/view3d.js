@@ -59,7 +59,8 @@ export function Detail3D({model, quality = 'web'}) {
     return () => {
       dead = true;
       try { viewer?.dispose(); } catch { /* nothing drawn */ }
-      try { host.current?.replaceChildren(); } catch { /* the pane is gone */ }
+      // only the canvas the viewer added: the note paragraphs are React's, and removing those breaks its own updates
+      try { host.current?.querySelectorAll('canvas').forEach(c => c.remove()); } catch { /* the pane is gone */ }
     };
   }, [who, item.id, item.n, quality, base]);
 
