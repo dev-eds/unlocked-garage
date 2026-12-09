@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Save Garage</title>
+  <link rel="icon" href="icon.png">
+  <style>
+    :root { color-scheme: dark; --ink: #f5eef6; --dim: #b9aec6; --sunset: linear-gradient(90deg, #fa2889, #fd5d62 55%, #ff943c); }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; display: grid; place-items: center; background: radial-gradient(120% 90% at 50% 0%, #3a3263 0%, #241f3d 55%, #161227 100%);
+      color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-user-select: none; user-select: none;
+    }
+    main { width: min(560px, 86vw); text-align: center; padding: 32px 0 48px; }
+    img.word { width: min(420px, 78vw); height: auto; display: block; margin: 0 auto 26px; }
+    .rule { height: 6px; width: 96px; margin: 0 auto 22px; border-radius: 6px; background: var(--sunset); }
+    h1 { margin: 0 0 6px; font-size: 1.15rem; font-weight: 650; letter-spacing: .01em; }
+    p { margin: 0; color: var(--dim); }
+    .spin { width: 26px; height: 26px; margin: 24px auto 0; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.18); border-top-color: #fd5d62; animation: spin 900ms linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .detail { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.08); color: var(--dim); font-size: .86rem; overflow-wrap: anywhere; }
+    .retry { margin-top: 16px; display: inline-block; padding: 9px 16px; border-radius: 10px; border: 0; cursor: pointer;
+      background: var(--sunset); color: #1b1030; font-weight: 700; font-size: .9rem; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="word" src="wordmark.svg" alt="Save Garage">
+    <div class="rule" aria-hidden="true"></div>
+    <h1>Starting your editor…</h1>
+    <p id="state">The local engine is getting ready. This takes a few seconds the first time.</p>
+    <div class="spin" aria-hidden="true"></div>
+    <p class="detail" id="detail" hidden></p>
+    <button class="retry" id="retry" type="button" hidden onclick="location.reload()">Try again</button>
+    <noscript><p class="detail">Save Garage needs JavaScript.</p></noscript>
+  </main>
+</body>
+</html>

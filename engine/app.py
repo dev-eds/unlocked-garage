@@ -3042,7 +3042,10 @@ class H(BaseHTTPRequestHandler):
             self.send_header(k, v)
         if 'Cache-Control' not in (headers or {}):
             self.send_header('Cache-Control', 'no-store')
-        self.end_headers(); self.wfile.write(body)
+        try:
+            self.end_headers(); self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass                                    # the page went away mid-answer (closed window, reload): nothing to send to
 
     def _octets(self, n, limit=xboxsave.MAX_FILE, empty=False):
         """The request body as raw bytes: application/octet-stream, at most limit bytes."""

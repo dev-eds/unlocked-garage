@@ -38,9 +38,10 @@ levels, the 100% checklist and more.
   connection, so you put the files on the console with the tool you use to copy saves. See
   [Other platforms](#other-platforms-experimental).
 
-Run it on your own Windows, macOS or Linux computer in one of two ways: **in your web browser** (the web-based
-downloads, for all three) or as a **desktop app** in its own window (an installer for Windows 10 and 11, and a .dmg for
-macOS, notarised by Apple).
+Run it on your own Windows, macOS or Linux computer in one of three ways: **in your web browser** (the web-based
+downloads, for all three), as a **desktop app** in its own window (an installer for Windows 10 and 11, and a .dmg for
+macOS, notarised by Apple), or, from this source tree, as the **Tauri app** (`src-tauri/`, see
+[docs/TAURI.md](docs/TAURI.md)).
 
 > [!IMPORTANT]
 > Official releases come only from this repository's [Releases](https://github.com/NotHGM/save-garage/releases) page,
@@ -721,6 +722,12 @@ Options: `--port N` (default 7283), `--host ADDRESS`, `--allow NETWORKS`, `--no-
 does.
 
 A git checkout never updates itself: it only shows at the bottom of the page when a new version is out.
+
+**As a native app (Tauri).** `src-tauri/` holds a [Tauri 2](https://tauri.app) shell: a native window, no browser and no
+terminal. It runs the same engine as a sidecar on a free loopback port, so every feature is the same.
+`cd src-tauri && cargo run` starts it from the checkout (with Python, until the sidecar is built);
+`scripts/build_engine_windows.bat` (or `build_engine_unix.sh`) builds that sidecar, and `cargo tauri build` makes the
+installers. See [docs/TAURI.md](docs/TAURI.md).
 
 Release files are built on Linux with [`scripts/package_release.sh`](scripts/package_release.sh): a portable Windows
 folder with the official embeddable Python, a Mac launcher, and a self-contained Linux build, plus `SHA256SUMS.txt`.

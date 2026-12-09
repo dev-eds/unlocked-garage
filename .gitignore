@@ -17,3 +17,9 @@ screenshots/
 relay.token
 # local checkouts or downloads of the external hash database
 gta6-hash-database*/
+
+# the Tauri shell: Rust build output and the built engine sidecar
+src-tauri/target/
+src-tauri/gen/
+src-tauri/engine-res/savegarage-engine*
+
