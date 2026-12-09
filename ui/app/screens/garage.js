@@ -4,6 +4,7 @@ import { html } from './../html.js';
 import { useStore, useResource } from './../store.js';
 import { Button, Group, Loading, Row, Section, Select, TextField, Toggle } from './../components.js';
 import { T, num } from './../lib.js';
+import { useCarpics } from './../cars.js';
 
 export function GarageScreen() {
   const s = useStore();
@@ -15,6 +16,7 @@ export function GarageScreen() {
   const g = s.draft.garage || {add: [], untrack: [], plates: {}};
   const free = (G?.spots || []).filter(x => x.free);
   const [spot, setSpot] = useState('');
+  const carpics = useCarpics();
   const own = new Set((G?.vehicles || []).map(v => v.model));
   const added = new Set((g.add || []).map(a => a.model));
   const models = useMemo(() => {
@@ -27,6 +29,17 @@ export function GarageScreen() {
     });
   }, [G, q, own, added, onlyFree, free.length]);
   const carName = v => G?.catalogue?.find(m => m.model === v.model)?.label || v.label || v.model;
+  // a police car's picture is filed under its police look, as the old page did
+  const carKey = m => !m ? '' : (m.pid && carpics.police?.[m.pid]) || carpics.models?.[m.model]
+    || (m.variant && carpics.police?.[m.variant]) || (m.policeRow && carpics.police?.[m.model]) || '';
+  const carPic = m => {
+    const key = carKey(m);
+    return key && carpics.dir ? html`<img className="sg-row-pic" src=${carpics.dir + key + '-320.webp'}
+      alt="" loading="lazy" decoding="async" onError=${e => { e.currentTarget.style.visibility = 'hidden'; }} />` : null;
+  };
+  const carDetail = m => ({title: m.label, tag: m.tag === 'garage_seen' ? 'tested' : 'experimental',
+    text: m.reason || T('Parked in a free spot with the record the game writes. Nothing is bought and no money is spent.'),
+    ...(carpics.base && carKey(m) ? {car: {model: m.model, base: carpics.base}} : {})});
   const add = m => {
     s.setters.updateGarage(cur => ({
       ...cur,
@@ -72,11 +85,12 @@ export function GarageScreen() {
             ${free.map(x => html`<option value=${x.id} key=${x.id}>${x.label} \u00b7 ${T('Spot')} ${x.index + 1}</option>`)}
           <//>
         <//>
-        ${models.length ? models.slice(0, limit).map(m => html`<${Row} key=${m.model} label=${m.label}
+        ${models.length ? models.slice(0, limit).map(m => html`<${Row} key=${m.model} id=${'car:' + m.model} leading=${carPic(m)} label=${m.label}
+          onActivate=${() => carDetail(m)} onClick=${() => { s.setRowActive('car:' + m.model); s.showDetail(carDetail(m)); }}
           sub=${[m.class, m.tag === 'garage_seen' ? T('Seen in a garage') : T('Not seen in a garage')].filter(Boolean).join(' \u00b7 ')}
           desc=${m.reason || T('Parked in a free spot with the record the game writes. Nothing is bought and no money is spent.')}
           tag=${m.tag === 'garage_seen' ? 'tested' : 'experimental'} value=${m.owned ? T('Owned') : ''}>
-          <${Button} variant="small" onClick=${() => add(m)} disabled=${!free.length}>${T('Add')}<//>
+          <${Button} variant="small primary" onClick=${() => add(m)} disabled=${!free.length}>${T('Add')}<//>
         <//>`) : html`<${Row} label=${T('No free spot')} desc=${T('Every indoor spot this save owns is taken. Remove a car in the game, or give a garage first.')} value=${''} />`}
       <//>
       <${Group} title=${T('YOUR CARS')}>

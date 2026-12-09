@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from './html.js';
 import { html } from './html.js';
 import { T } from './lib.js';
+import { loadGarage } from './cars.js';
 
 const manifests = new Map();                 // one promise per assets base, kept for the session
 function loadManifest(base) {
@@ -80,6 +81,44 @@ export function Detail3D({model, quality = 'web', worn = false}) {
     <div className="sg3d-stage" ref=${host} data-state=${state}>
       ${state === 'loading' ? html`<p className="sg3d-note">${T('Loading the 3D model\u2026')}</p>` : null}
       ${state === 'none' ? html`<p className="sg3d-note">${T('No 3D model for this item yet.')}</p>` : null}
+      ${state === 'error' ? html`<p className="sg3d-note">${T('The 3D model could not be loaded.')}</p>` : null}
+    </div>
+  </div>`;
+}
+
+export function DetailCar3D({model, quality = 'web'}) {
+  const host = useRef(null);
+  const [state, setState] = useState('loading');
+
+  useEffect(() => {
+    let dead = false, viewer = null;
+    setState('loading');
+    (async () => {
+      await new Promise(r => setTimeout(r, 140));      // sweeping the list: only the row the pointer rests on loads
+      if (dead) return;
+      const {garage, g3} = await loadGarage(model.base);
+      const entry = garage?.[model.model];
+      const n = entry ? Object.keys(entry.configs || {})[0] : null;
+      const assembly = entry && n != null && g3 ? g3.assemble(entry, n, quality === 'hd' ? 'hd' : 'web') : null;
+      if (!assembly) { if (!dead) setState('none'); return; }
+      const mod = await import('../viewer3d.js');
+      if (dead || !host.current) return;
+      viewer = new mod.Showroom(host.current, {quality});
+      await viewer.loadAssembly(assembly);
+      if (dead) { try { viewer.dispose(); } catch { /* already gone */ } return; }
+      setState('ready');
+    })().catch(() => { if (!dead) setState('error'); });
+    return () => {
+      dead = true;
+      try { viewer?.dispose(); } catch { /* nothing drawn */ }
+      try { host.current?.querySelectorAll('canvas').forEach(c => c.remove()); } catch { /* the pane is gone */ }
+    };
+  }, [model.model, quality, model.base]);
+
+  return html`<div className="sg-detail-3d">
+    <div className="sg3d-stage" ref=${host} data-state=${state}>
+      ${state === 'loading' ? html`<p className="sg3d-note">${T('Loading the 3D model\u2026')}</p>` : null}
+      ${state === 'none' ? html`<p className="sg3d-note">${T('No 3D model for this car yet.')}</p>` : null}
       ${state === 'error' ? html`<p className="sg3d-note">${T('The 3D model could not be loaded.')}</p>` : null}
     </div>
   </div>`;
