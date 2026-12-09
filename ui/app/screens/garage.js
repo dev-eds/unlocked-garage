@@ -88,9 +88,11 @@ export function GarageScreen() {
         ${models.length ? models.slice(0, limit).map(m => html`<${Row} key=${m.model} id=${'car:' + m.model} leading=${carPic(m)} label=${m.label}
           onActivate=${() => carDetail(m)} onClick=${() => { s.setRowActive('car:' + m.model); s.showDetail(carDetail(m)); }}
           sub=${[m.class, m.tag === 'garage_seen' ? T('Seen in a garage') : T('Not seen in a garage')].filter(Boolean).join(' \u00b7 ')}
-          desc=${m.reason || T('Parked in a free spot with the record the game writes. Nothing is bought and no money is spent.')}
+          desc=${(m.reason || T('Parked in a free spot with the record the game writes. Nothing is bought and no money is spent.'))
+            + (m.tag === 'garage_unseen' ? ' ' + T('Not seen in a garage the game wrote, so it can\u2019t be added.') : '')}
           tag=${m.tag === 'garage_seen' ? 'tested' : 'experimental'} value=${m.owned ? T('Owned') : ''}>
-          <${Button} variant="small primary" onClick=${() => add(m)} disabled=${!free.length}>${T('Add')}<//>
+          <${Button} variant="small primary" onClick=${() => add(m)} disabled=${!free.length || m.tag === 'garage_unseen'}
+            title=${m.tag === 'garage_unseen' ? T('Not seen in a garage the game wrote, so it can\u2019t be added.') : ''}>${T('Add')}<//>
         <//>`) : html`<${Row} label=${T('No free spot')} desc=${T('Every indoor spot this save owns is taken. Remove a car in the game, or give a garage first.')} value=${''} />`}
       <//>
       <${Group} title=${T('YOUR CARS')}>
