@@ -644,3 +644,18 @@ html[dir="rtl"] .sg-row:hover,
 html[dir="rtl"] .sg-row.is-active { background: linear-gradient(270deg, #f8f0f6 0%, #eedbea 52%, rgba(238, 219, 234, 0) 100%); }
 html[dir="rtl"] .sg-left { padding: 0 0 40px 16px; }
 html[dir="rtl"] .sg-title h1::after { background: linear-gradient(270deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .28) 62%, transparent); }
+
+/* View in 3D: the garment lightbox */
+.sg3d-back { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: rgb(8 4 18 / .72); backdrop-filter: blur(6px); }
+.sg3d-box { width: min(980px, 94vw); max-height: 92vh; display: flex; flex-direction: column; border-radius: 18px; overflow: hidden;
+  border: 1px solid rgb(255 255 255 / .16); background: #241a33; box-shadow: 0 24px 80px rgb(0 0 0 / .55); }
+.sg3d-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px 20px 12px; }
+.sg3d-title h2 { margin: 0; font-size: 20px; line-height: 1.2; }
+.sg3d-title p { margin: 4px 0 0; color: var(--ink-3); font-size: 12px; }
+.sg3d-stage { position: relative; height: min(58vh, 560px); background: radial-gradient(120% 90% at 50% 0%, #4a2b56 0%, #2a1c3d 60%, #1b1329 100%); }
+.sg3d-stage canvas { display: block; width: 100% !important; height: 100% !important; }
+.sg3d-note { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: var(--ink-3); }
+.sg3d-why { opacity: .6; font-size: 11px; }
+.sg3d-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px 14px; color: var(--ink-3); font-size: 12px; }
+.sg3d-quality { display: flex; align-items: center; gap: 8px; }
+.sg3d-src { opacity: .65; text-align: end; }

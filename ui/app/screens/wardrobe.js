@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from './../html.js';
 import { html } from './../html.js';
 import { useStore, useResource } from './../store.js';
 import { Button, Group, Loading, Row, Section, Select, TextField, Toggle } from './../components.js';
+import { View3D } from './../view3d.js';
 import { T, num, sentence } from './../lib.js';
 
 const CATS = [
@@ -23,7 +24,7 @@ function useGarmentNames() {
   return useMemo(() => new Map((res.data?.garments || []).map(g => [g.id, g])), [res.data]);
 }
 function useThumbs() {
-  const [thumbs, setThumbs] = useState({base: '', sets: {lucia: new Set(), jason: new Set()}});
+  const [thumbs, setThumbs] = useState({base: '', manifest: null, sets: {lucia: new Set(), jason: new Set()}});
   useEffect(() => {
     let dead = false;
     (async () => {
@@ -31,10 +32,13 @@ function useThumbs() {
         const m = await (await fetch('/api/models3d', {cache: 'no-store'})).json();
         const base = m?.assets?.base;
         if (!base || dead) return;
-        const r = await fetch(new URL('thumbs/manifest.json', base).href,
-          {credentials: 'omit', referrerPolicy: 'no-referrer', mode: 'cors', cache: 'no-cache'});
-        const j = r.ok ? await r.json() : null;
-        if (!dead) setThumbs({base, sets: {lucia: new Set(j?.items?.lucia || []), jason: new Set(j?.items?.jason || [])}});
+        const opts = {credentials: 'omit', referrerPolicy: 'no-referrer', mode: 'cors', cache: 'no-cache'};
+        const [tr, mr] = await Promise.all([
+          fetch(new URL('thumbs/manifest.json', base).href, opts),
+          fetch(new URL('manifest.json', base).href, opts),
+        ]);
+        const j = tr.ok ? await tr.json() : null, manifest = mr.ok ? await mr.json() : null;
+        if (!dead) setThumbs({base, manifest, sets: {lucia: new Set(j?.items?.lucia || []), jason: new Set(j?.items?.jason || [])}});
       } catch { /* no thumbnails: the rows keep their names */ }
     })();
     return () => { dead = true; };
@@ -54,6 +58,7 @@ export function WardrobeScreen() {
   const [q, setQ] = useState('');
   const [include, setInclude] = useState(false);
   const [limit, setLimit] = useState(80);
+  const [view3d, setView3d] = useState(null);          // {who, item} while the 3D lightbox is open
   const char = items.data?.characters?.find(x => x.key === who);
   const have = useMemo(() => new Set(char?.have || []), [char]);
   const picked = s.draft.items || [];
@@ -97,6 +102,7 @@ export function WardrobeScreen() {
     const g = names.get(it.id);
     return (g?.readable || '').match(/, (style\s.*)$/i)?.[1] || g?.label || it.k || '';
   };
+  const has3d = it => !!thumbs.manifest?.garments_by_item?.[`${who}:${it.id}`]?.length;
   const picOf = it => {
     const set = thumbs.sets[who];
     if (!thumbs.base || !set?.has(it.id)) return null;
@@ -136,6 +142,7 @@ export function WardrobeScreen() {
         sub=${[variantOf(it), sentence(it.cat), it.k].filter(Boolean).join(' \u00b7 ')}
         desc=${(tagText(it) || T('Added the way research saves write it.')) + ' ' + T('Nothing is worn or fitted; do that in the game.')}
         tag=${tagOf(it)}>
+        ${has3d(it) ? html`<${Button} variant="small" onClick=${e => { e.stopPropagation(); setView3d({who, item: it}); }}>3D<//>` : null}
         <${Button} variant="small" onClick=${() => s.setters.toggleItem(who, it.id)}>${pickedIds.has(it.id) ? T('Picked') : T('Add')}<//>
       <//>`)}
       ${list.length > limit ? html`<${Row} label=${T('Show more')} value=${num(list.length - limit) + ' ' + T('more')}>
@@ -149,5 +156,11 @@ export function WardrobeScreen() {
         <${Button} variant="small" onClick=${() => s.setters.toggleItem(x.owner, x.item)}>${T('Drop')}<//>
       <//>`)}
     <//>` : null}
+    ${view3d ? html`<${View3D}
+      who=${view3d.who} item=${view3d.item}
+      title=${nameOf(view3d.item)}
+      sub=${[variantOf(view3d.item), sentence(view3d.item.cat)].filter(Boolean).join(' \u00b7 ')}
+      base=${thumbs.base}
+      onClose=${() => setView3d(null)} />` : null}
   <//>`;
 }
