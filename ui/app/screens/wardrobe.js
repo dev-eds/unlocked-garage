@@ -216,7 +216,7 @@ export function WardrobeScreen() {
           desc=${describe(it)} tag=${tagOf(it)}
           onActivate=${() => modelDetail(f, it)} onClick=${() => showFamily(f, it)}>
           ${pics}
-          <${Button} variant="small" onClick=${e => { e.stopPropagation(); s.setters.toggleItem(charOf(it), it.id); }}>${picked.some(x => x.owner === charOf(it) && x.item === it.id) ? T('Picked') : T('Add')}<//>
+          <${Button} variant="small primary" onClick=${e => { e.stopPropagation(); s.setters.toggleItem(charOf(it), it.id); }}>${picked.some(x => x.owner === charOf(it) && x.item === it.id) ? T('Picked') : T('Add')}<//>
         <//>`;
       })}
       ${families.length > limit ? html`<${Row} label=${T('Show more')} value=${num(families.length - limit) + ' ' + T('more')}>

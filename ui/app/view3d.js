@@ -25,7 +25,7 @@ export function QualitySelect({quality, onChange}) {
   </label>`;
 }
 
-export function Detail3D({model, quality = 'web'}) {
+export function Detail3D({model, quality = 'web', worn = false}) {
   const {who, item, base} = model;
   const host = useRef(null);
   const [state, setState] = useState('loading');
@@ -50,7 +50,19 @@ export function Detail3D({model, quality = 'web'}) {
       const mod = await import('../viewer3d.js');
       if (dead || !host.current) return;
       viewer = new mod.Viewer(host.current, {quality, spin: true});
-      await viewer.show({url: new URL(file, base).href, meshopt: true});
+      const C = manifest?.characters?.[who];
+      if (worn && C?.base?.file) {
+        // the piece on the character, the rest of her or him bare (the old lightbox's "On Lucia" / "On Jason")
+        await viewer.loadBase({url: new URL(C.base.file, base).href, meshopt: true}, {meshLayers: C.base.mesh_layers || {}});
+        if (C.hair?.file && entry.slot !== 'hair') {
+          await viewer.setSlot('base-hair', {url: new URL(C.hair.file, base).href, meshopt: true}, {defer: true});
+        }
+        await viewer.setSlot('piece', {url: new URL(file, base).href, meshopt: true},
+          {layer: entry.layer, hides: entry.hides, tint: entry.colours_baked ? null : entry.preset_rgb, defer: true});
+        viewer.cull(); viewer.frame(); viewer.highlight(null);
+      } else {
+        await viewer.show({url: new URL(file, base).href, meshopt: true});
+      }
       if (dead) { try { viewer.dispose(); } catch { /* already gone */ } return; }
       setState('ready');
     })().catch(() => {
@@ -62,7 +74,7 @@ export function Detail3D({model, quality = 'web'}) {
       // only the canvas the viewer added: the note paragraphs are React's, and removing those breaks its own updates
       try { host.current?.querySelectorAll('canvas').forEach(c => c.remove()); } catch { /* the pane is gone */ }
     };
-  }, [who, item.id, item.n, quality, base]);
+  }, [who, item.id, item.n, quality, base, worn]);
 
   return html`<div className="sg-detail-3d">
     <div className="sg3d-stage" ref=${host} data-state=${state}>

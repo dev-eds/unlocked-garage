@@ -257,13 +257,18 @@ function Detail() {
   const s = useStore();
   const d = s.detail || {};
   const [quality, setQuality] = useState(() => window.SGQuality3D?.current?.() || 'web');
+  const [worn, setWorn] = useState(false);
   const chooseQuality = q => { try { window.SGQuality3D?.choose?.(q); } catch { /* a page without the setting */ } setQuality(q); };
+  const wornLabel = d.model?.who === 'jason' ? T('On Jason') : T('On Lucia');
   return html`<aside className="sg-detail" aria-live="polite">
     <div className="sg-detail-inner">
-      ${d.model ? html`<${Detail3D} model=${d.model} quality=${quality} />` : null}
+      ${d.model ? html`<${Detail3D} model=${d.model} quality=${quality} worn=${worn} />` : null}
       ${d.tag ? html`<${RiskTag} risk=${d.tag}/>` : null}
       <h2>${HEAD(d.title || '')}</h2>
-      ${d.model ? html`<div className="sg3d-quality-row"><${QualitySelect} quality=${quality} onChange=${chooseQuality} /></div>` : null}
+      ${d.model ? html`<div className="sg3d-quality-row">
+        <${QualitySelect} quality=${quality} onChange=${chooseQuality} />
+        <span className="sg3d-wear"><${Toggle} on=${worn} onChange=${setWorn} label=${wornLabel}/><span>${wornLabel}</span></span>
+      </div>` : null}
       ${d.text ? html`<p>${T(d.text)}</p>` : null}
     </div>
   </aside>`;

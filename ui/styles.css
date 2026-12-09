@@ -652,6 +652,8 @@ html[dir="rtl"] .sg-title h1::after { background: linear-gradient(270deg, rgba(2
 
 /* the 3D preview in the detail pane */
 .sg3d-quality-row { margin: 2px 0 12px; color: var(--ink-3); font-size: 12px; }
+.sg3d-quality-row { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+.sg3d-wear { display: inline-flex; align-items: center; gap: 7px; }
 .sg-detail-3d { display: grid; gap: 6px; margin: 0 0 14px; }
 .sg-detail-3d .sg3d-stage { height: min(38vh, 300px); border-radius: 12px; overflow: hidden; }
 .sg-detail-3d .sg3d-foot { padding: 0; }
