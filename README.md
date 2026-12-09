@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="assets/banner.png" alt="Save Garage: edit your GTA VI story save on PS5. No jailbreak." width="100%">
+  <img src="assets/banner.png" alt="Unlocked Garage: edit your GTA VI story save on PS5. No jailbreak." width="100%">
 </h1>
 
 <p align="center">
@@ -27,7 +27,7 @@
   saves and findings, and hear about new releases first.
 </p>
 
-Save Garage is a free, open-source editor for **GTA VI story-mode saves**: money, ammo, consumables and guns, stats,
+Unlocked Garage is a free, open-source editor for **GTA VI story-mode saves**: money, ammo, consumables and guns, stats,
 levels, the 100% checklist and more.
 
 - **PS5, through Garlic SaveMgr:** no jailbreak needed for the save itself. Save Garage downloads your GTA VI
@@ -37,6 +37,8 @@ levels, the 100% checklist and more.
   them back as files in their own format. An Xbox save stays a file on this computer: Save Garage has no Xbox cloud
   connection, so you put the files on the console with the tool you use to copy saves. See
   [Other platforms](#other-platforms-experimental).
+
+Unlocked Garage is a fork of [Save Garage](https://github.com/NotHGM/save-garage) by NotHGM: the editor, the 3D views, the save code and the credits are theirs, and this fork replaces the PS5 connection with Garlic SaveMgr.
 
 Run it on your own Windows, macOS or Linux computer in one of three ways: **in your web browser** (the web-based
 downloads, for all three), as a **desktop app** in its own window (an installer for Windows 10 and 11, and a .dmg for
@@ -717,6 +719,9 @@ python3 -m venv .venv
 ```
 
 Options: `--port N` (default 7283), `--host ADDRESS`, `--allow NETWORKS`, `--no-browser`.
+
+The editor page is a React app served from `ui/` as plain ES modules: there is no Node or npm build step. React and htm
+are vendored there; see [ui/README.md](ui/README.md) for the screen structure.
 
 `SAVEGARAGE_GARLICMGR` sets the console's address at startup (`http://<ip>:8082`), as typing it on the Connect step
 does.

@@ -1,6 +1,6 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// Unlocked Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 //!
-//! Tauri shell for Save Garage. The editor and its engine are the same as ever: a local HTTP service on this
+//! Tauri shell for Unlocked Garage. The editor and its engine are the same as ever: a local HTTP service on this
 //! computer (engine/app.py) and the page it serves. This shell starts that service as a sidecar, shows it in a native
 //! window, and ends it with the app, so there is no browser and no terminal.
 //!
@@ -23,7 +23,7 @@ const WINDOW: &str = "main";
 /// The engine process, kept so any exit path can stop it.
 struct Engine(Mutex<Option<Child>>);
 
-/// One copy at a time: the app holds Save Garage's usual port (7283) while it runs. Two copies would share the same
+/// One copy at a time: the app holds the app's usual port (7283) while it runs. Two copies would share the same
 /// data folder and write over each other's sessions.
 struct InstanceLock(#[allow(dead_code)] TcpListener);
 
@@ -31,7 +31,7 @@ fn main() {
     tauri::Builder::default()
         .setup(|app| {
             let splash = WebviewWindowBuilder::new(app, WINDOW, WebviewUrl::App("index.html".into()))
-                .title("Save Garage")
+                .title("Unlocked Garage")
                 .inner_size(1180.0, 780.0)
                 .min_inner_size(900.0, 560.0)
                 .center()
@@ -44,8 +44,8 @@ fn main() {
                 Err(_) => {
                     splash_message(
                         splash,
-                        "Save Garage is already running.",
-                        "Close the other Save Garage window and start this one again. Two copies would edit the same files.",
+                        "Unlocked Garage is already running.",
+                        "Close the other Unlocked Garage window and start this one again. Two copies would edit the same files.",
                         false,
                     );
                     return Ok(());
@@ -70,7 +70,7 @@ fn main() {
             }
         })
         .build(tauri::generate_context!())
-        .expect("Save Garage: could not build the app")
+        .expect("Unlocked Garage: could not build the app")
         .run(|app, event| {
             if matches!(event, RunEvent::Exit | RunEvent::ExitRequested { .. }) {
                 stop_engine(app);
@@ -127,7 +127,7 @@ fn engine_program(app: &tauri::AppHandle) -> Result<(PathBuf, Vec<PathBuf>), Str
     }
 
     Err(format!(
-        "Save Garage's engine ({exe_name}) is missing. Build it with scripts/build_engine_windows.bat \
+        "Unlocked Garage's engine ({exe_name}) is missing. Build it with scripts/build_engine_windows.bat \
          (or build_engine_unix.sh), or set SAVEGARAGE_ENGINE to its path."
     ))
 }
@@ -169,7 +169,7 @@ fn wait_then_show(app: tauri::AppHandle, port: u16) {
     let deadline = Instant::now() + Duration::from_secs(120);
     while Instant::now() < deadline {
         if engine_answers(port) {
-            eprintln!("Save Garage: engine ready on http://127.0.0.1:{port}/");
+            eprintln!("Unlocked Garage: engine ready on http://127.0.0.1:{port}/");
             if let Some(window) = app.get_webview_window(WINDOW) {
                 if let Ok(url) = Url::parse(&format!("http://127.0.0.1:{port}/")) {
                     let _ = window.navigate(url);

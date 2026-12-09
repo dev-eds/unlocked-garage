@@ -11,7 +11,7 @@ fn main() {
         let path = std::path::Path::new("engine-res").join(name);
         if !path.is_file() {
             panic!(
-                "Save Garage's engine sidecar is missing: {}.\n\
+                "Unlocked Garage's engine sidecar is missing: {}.\n\
                  Build it first: scripts/build_engine_windows.bat (Windows) or scripts/build_engine_unix.sh.",
                 path.display()
             );

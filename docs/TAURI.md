@@ -1,6 +1,6 @@
 # The Tauri app
 
-Save Garage runs as a Tauri 2 app: a native window that shows the editor without a browser and without a terminal. The
+Unlocked Garage runs as a Tauri 2 app: a native window that shows the editor without a browser and without a terminal. The
 engine is unchanged — the same local HTTP service and the same page — so every feature and every test still applies.
 
 ```

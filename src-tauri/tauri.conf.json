@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Save Garage",
-  "version": "1.55.0",
-  "identifier": "io.github.nothgm.savegarage",
+  "productName": "Unlocked Garage",
+  "version": "1.0.0",
+  "identifier": "app.unlockedgarage",
   "build": {
     "frontendDist": "frontend"
   },
@@ -27,7 +27,7 @@
     },
     "category": "Utility",
     "shortDescription": "GTA VI story save editor",
-    "longDescription": "Save Garage edits GTA VI story saves: money, ammo, stats, vehicles, the 100% checklist and more. The PS5 connection is Garlic SaveMgr on your home network.",
+    "longDescription": "Unlocked Garage edits GTA VI story saves: money, ammo, stats, vehicles, the 100% checklist and more. The PS5 connection is Garlic SaveMgr on your home network.",
     "copyright": "Copyright (C) 2026 NotHGM and contributors. GPL-3.0.",
     "licenseFile": "../LICENSE"
   }

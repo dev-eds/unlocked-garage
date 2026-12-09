@@ -29,8 +29,7 @@ elif os.name == 'nt':
 else:
     APP_SUPPORT = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local' / 'share')
 DATA = APP_SUPPORT / 'SaveGarage' if DESKTOP else ROOT / 'data'
-VERSION = '1.55.0'
-VERSION = '1.55.0'
+VERSION = '1.0.0'
 PORT = int(os.environ.get('SAVEGARAGE_PORT', '7283'))          # 7283 spells SAVE on a phone keypad
 # The UI listens on this computer only unless SAVEGARAGE_HOST says otherwise. SAVEGARAGE_ALLOW lists the client
 # networks that may use the UI and API (default: this computer). The Host and Origin checks below also accept
@@ -3478,13 +3477,16 @@ class H(BaseHTTPRequestHandler):
         if base.resolve() not in f.parents or not f.is_file():
             return self._send(404, {'error': 'not_found'})
         data = f.read_bytes()
-        # version the script and stylesheet URLs so an update is never served from a stale browser cache. This covers a
-        # page that loads; a page left open across Restart now reloads itself when /api/state reports another version
-        # (ui/app.js, onState, issue #84), and reads the version it is from out of app.js's own ?v=.
+        # version the script and stylesheet URLs so an update is never served from a stale browser cache. The rules and
+        # their imports are also sent with no-cache, because a no-build ES module page imports its files without the
+        # version query. A page left open across Restart reloads itself when /api/state reports another version
+        # (ui/app/store.js).
         if f.name == 'index.html':
             data = re.sub(rb'(src|href)="([^"?]+\.(?:js|css))"',
                           rb'\1="\2?v=' + VERSION.encode() + rb'"', data)
         headers = {'X-Content-Type-Options': 'nosniff'}
+        if f.suffix.lower() in ('.html', '.js', '.mjs', '.css'):
+            headers['Cache-Control'] = 'no-cache'
         if f.suffix == '.html':                          # engine/models3d.py: the page's one policy (Teleport map, View in 3D)
             headers.update({'Content-Security-Policy': models3d.page_csp(data, CFG), 'Referrer-Policy': 'no-referrer'})
         ctype = STATIC_TYPES.get(f.suffix.lower()) or mimetypes.guess_type(str(f))[0] or 'application/octet-stream'
@@ -3926,7 +3928,6 @@ def main():
         threading.Thread(target=idle_watch, daemon=True).start()
     if open_ui:
         open_browser(url)
-    UPDATER.start()
     srv.serve_forever()
     if RESTART.is_set():                           # Restart now: free the port, then start again (installs the update)
         srv.server_close()

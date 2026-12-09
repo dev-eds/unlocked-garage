@@ -1,5 +1,7 @@
 # Credits
 
+Unlocked Garage is a fork of Save Garage; the credits below are the original project's and this fork keeps them.
+
 Save Garage is made by [NotHGM](https://github.com/NotHGM) and builds on the work of the projects and people below. The
 app's Credits view lists the same projects and contributors.
 

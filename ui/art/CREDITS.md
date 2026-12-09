@@ -394,5 +394,5 @@ links to its file page and names its uploader.
 
 ## Our own drawings
 
-The Save Garage wordmark (`wordmark.svg`) and app icon (`icon.svg`) were drawn for Save Garage and are part of it
+The Save Garage wordmark and app icon (`icon.svg`) were drawn for Save Garage; this fork's `wordmark.svg` keeps their colours and stroke
 (see NOTICE about the name and logo).

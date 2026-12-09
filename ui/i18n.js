@@ -5,6 +5,7 @@
 // (missions, vehicles, places, stats) stay as the game writes them. Translations live in i18n/<code>.json as
 // {"English text": "translation"}; numbers in a text are {0}, {1}, ... in both.
 (() => {
+  const REACT = !!window.SG_REACT;       // the React page translates its own strings at render time
   const LANGS = [['en', 'English'], ['de', 'Deutsch'], ['nl', 'Nederlands'], ['fr', 'Français'], ['es', 'Español'],
     ['pt-BR', 'Português (Brasil)'], ['it', 'Italiano'], ['pl', 'Polski'], ['ru', 'Русский'], ['ar', 'العربية'],
     ['ja', '日本語'], ['ko', '한국어'], ['zh-CN', '中文（简体）']];
@@ -142,9 +143,11 @@
     if (save) try { localStorage.setItem(KEY, code); } catch { /* private mode */ }
     document.documentElement.lang = code;
     document.documentElement.dir = RTL.has(code) ? 'rtl' : 'ltr';
+    document.title = 'Unlocked Garage';
+    if (REACT) return;                   // React reads window.SGI18N.tr() as it renders
     const sel = document.getElementById('lang');
     if (sel && sel.value !== code) sel.value = code;
-    busy = true; try { walk(document.body); document.title = 'Save Garage'; } finally { obs.takeRecords(); busy = false; }
+    busy = true; try { walk(document.body); document.title = 'Unlocked Garage'; } finally { obs.takeRecords(); busy = false; }
   }
 
   function start() {
@@ -158,10 +161,16 @@
     obs.observe(document.body, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS});
     setLang(saved, false);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  let saved = 'en';
+  try { saved = localStorage.getItem(KEY) || 'en'; } catch { /* private mode */ }
+  let ready;
+  if (REACT) ready = setLang(saved, false);
+  else if (document.readyState === 'loading') {
+    ready = new Promise(resolve => document.addEventListener('DOMContentLoaded', () => { start(); resolve(); }));
+  } else { start(); ready = Promise.resolve(); }
 
   // used by the build script that collects the English text to translate
-  window.SGI18N = {units, templateOf, renumber, tr, setLang, LANGS,
+  window.SGI18N = {units, templateOf, renumber, tr, setLang, LANGS, ready,
     // texts on the page left in English (for the coverage check)
     untranslated() {
       const out = new Set();
