@@ -302,8 +302,10 @@ export function AppProvider({children}) {
         setState(last);
         const job = last.job || {};
         if (job.status === 'error') {
-          const err = job.error || {};
-          throw new Error(err.detail || err.code || 'The edit was refused.');
+          const refused = job.error || {};
+          const err = new Error(refused.detail || refused.code || 'The edit was refused.');
+          err.code = refused.code || null;
+          throw err;
         }
         if (job.status !== 'running') break;
       }
@@ -314,7 +316,10 @@ export function AppProvider({children}) {
       toast('Edits saved. Send them back from Save back.', 'good');
       return true;
     } catch (e) {
-      toast(e.message || 'The edit was refused.', 'bad');
+      if (e?.code === 'xbox_keys_missing') {
+        toast('The key file is not set up yet. Add it on the Connect tab.', 'bad');
+        go('connect');
+      } else toast(e.message || 'The edit was refused.', 'bad');
       return false;
     } finally {
       setBusy(false);
@@ -330,7 +335,10 @@ export function AppProvider({children}) {
       toast('Downloading the saves from the PS5\u2026');
       setTimeout(poll, 600);
     } catch (e) {
-      toast(e.message || 'The download was refused.', 'bad');
+      if (e?.code === 'xbox_keys_missing') {
+        toast('The key file is not set up yet. Add it on the Connect tab.', 'bad');
+        go('connect');
+      } else toast(e.message || 'The download was refused.', 'bad');
     } finally {
       setBusy(false);
     }

@@ -7,6 +7,7 @@ import { T, when } from './../lib.js';
 import {
   discover, forgetConsole, inspectFile, openHistory, openLocalSave, openPlatformSave, useConsole,
 } from './../api.js';
+import { KeyFileGroup } from './../keyfile.js';
 
 export function OpenSave({label = 'Open a save on this computer', desc}) {
   const s = useStore();
@@ -185,6 +186,7 @@ export function ConnectScreen() {
         <${Button} variant="small" onClick=${() => window.open(`http://${c.host}:8084/#/payload/garlic-savemgr?src=default`, '_blank', 'noopener')}>${T('PLDMGR')}<//>
       <//>` : null}
     <//>
+    <${KeyFileGroup}/>
     ${found ? html`<${Group} title=${T('FOUND')}>
       ${found.length ? found.map(x => html`<${Row} key=${x.url} label=${x.name || x.host} sub=${x.host} desc=${T('Use this Garlic SaveMgr.')} value=${T('Use')}>
         <${Button} variant="small primary" onClick=${() => connectTo(x.url || x.host)}>${T('Use')}<//>

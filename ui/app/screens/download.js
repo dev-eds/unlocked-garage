@@ -6,6 +6,7 @@ import { Button, Empty, Group, Row, Section } from './../components.js';
 import { JobPanel, stageText } from './../job.js';
 import { OpenSave } from './connect.js';
 import { chooseAccount } from './../api.js';
+import { KeyFileGroup } from './../keyfile.js';
 import { T, bytes, num, when } from './../lib.js';
 
 export function DownloadScreen() {
@@ -46,6 +47,7 @@ export function DownloadScreen() {
         <${Button} variant="small primary" disabled=${choosing} onClick=${() => pick(a)}>${T('Choose')}<//>
       <//>`)}
     <//>` : null}
+    <${KeyFileGroup}/>
     <${JobPanel}/>
     ${st?.hasSession && st.slots?.length ? html`<${Group} title=${T('SAVES IN THIS DOWNLOAD')}>
       ${st.slots.map(sl => html`<${Row} key=${sl.file} label=${/sce_sdmemory/i.test(sl.file) ? T('Autosave') : T('Manual save') + ' ' + (/(\d{4})$/.exec(sl.file)?.[1] || '')}
