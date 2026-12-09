@@ -473,9 +473,9 @@ button { -webkit-tap-highlight-color: transparent; }
 .sg-btn.small { padding: 5px 8px; font-size: 8.5px; }
 .sg-btn.quiet { border-color: transparent; background: transparent; }
 .sg-btn:disabled { opacity: .38; cursor: not-allowed; }
-.sg-row:hover .sg-btn, .sg-row.is-active .sg-btn { border-color: rgba(59, 31, 69, .3); background: rgba(59, 31, 69, .1); color: var(--hl-ink); }
-.sg-row:hover .sg-btn:hover, .sg-row.is-active .sg-btn:hover { background: rgba(59, 31, 69, .18); }
-.sg-row:hover .sg-btn.primary, .sg-row.is-active .sg-btn.primary { background: var(--pink); border-color: var(--pink); color: #fff; }
+.sg-row .sg-btn { border-color: rgba(59, 31, 69, .3); background: rgba(59, 31, 69, .1); color: var(--hl-ink); }
+.sg-row .sg-btn:hover { background: rgba(59, 31, 69, .18); }
+.sg-row .sg-btn.primary { background: var(--pink); border-color: var(--pink); color: #fff; }
 .sg-btn.pick.on { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .45); }
 .sg-row.is-active .sg-btn.pick.on, .sg-row:hover .sg-btn.pick.on { background: var(--pink); border-color: var(--pink); color: #fff; }
 .sg-btn.wide { width: 100%; }

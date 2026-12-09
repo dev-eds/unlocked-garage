@@ -89,7 +89,9 @@ export function WardrobeScreen() {
   const list = useMemo(() => {
     const all = catalog.data?.items || [];
     const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const wear = it => !it.c || it.c === 'LJ' || (who === 'lucia' ? it.c === 'L' : it.c === 'J');
     return all.filter(it => {
+      if (!wear(it)) return false;
       if (cat && it.cat !== cat) return false;
       if (!include && (it.tg || []).some(t => t === 'story' || t === 'watch')) return false;
       if (have.has(it.id) || pickedIds.has(it.id)) return false;
@@ -98,7 +100,7 @@ export function WardrobeScreen() {
       const hay = [it.t, it.k, it.cat, ...(it.tg || []), g?.readable, g?.label].filter(Boolean).join(' ').toLowerCase();
       return words.every(w => hay.includes(w));
     });
-  }, [catalog.data, cat, q, include, have, pickedIds, names]);
+  }, [catalog.data, cat, q, include, have, pickedIds, names, who]);
   const addAll = () => {
     if (!char) return;
     const free = Math.max(0, (items.data?.itemMax || 4096) - (char.items || 0));
@@ -131,7 +133,7 @@ export function WardrobeScreen() {
   // model says so in the pane
   const modelDetail = (f, it) => ({title: f.name, text: describe(it), tag: tagOf(it),
     ...(thumbs.base ? {model: {who: charOf(it), item: it, base: thumbs.base}} : {})});
-  const showFamily = (f, it) => { s.setRowActive(f.name); s.showDetail(modelDetail(f, it)); };
+  const showFamily = (f, it) => { s.setRowActive(f.key); s.showDetail(modelDetail(f, it)); };
   // the game's garment without its colour and style: variants of one garment are one row with their colours
   const baseNameOf = it => {
     const g = names.get(it.id);
@@ -166,16 +168,16 @@ export function WardrobeScreen() {
   }, [list, names]);
   const selectedOf = f => f.variants.find(v => v.id === colour[f.key]) || f.variants[0];
   const picOf = it => {
-    const set = thumbs.sets[who];
+    const c = charOf(it), set = thumbs.sets[c];
     if (!thumbs.base || !set?.has(it.id)) return null;
-    return html`<img className="sg-row-pic" src=${new URL(`thumbs/${who}/${it.id}.webp`, thumbs.base).href}
+    return html`<img className="sg-row-pic" src=${new URL(`thumbs/${c}/${it.id}.webp`, thumbs.base).href}
       alt="" loading="lazy" decoding="async" crossorigin="anonymous"
       onError=${e => { e.currentTarget.style.visibility = 'hidden'; }} />`;
   };
   return html`<${Section} title="WARDROBE AND GEAR" blurb="Add clothing in every colour, makeup, hair, tattoos, phone cases and mods, weapons and parts to Lucia or Jason. Nothing is worn or fitted: do that in the game."
     actions=${html`<${Button} variant="small" onClick=${addAll} disabled=${!list.length || !char}>${T('Add all shown')}<//>`}>
     <${Group} title=${T('PICK A CHARACTER')}>
-      <${Row} label=${T('Character')} desc=${T('Items are added to this character\u2019s inventory. Nothing already owned is added again.')}>
+      <${Row} label=${T('Character')} desc=${T('The catalogue shows this character\u2019s items, and items they are added to. Nothing already owned is added again.')}>
         <${Select} value=${who} onChange=${setWho} width=${180}>
           <option value="lucia">${T('Lucia')}</option><option value="jason">${T('Jason')}</option>
         <//>
@@ -209,8 +211,8 @@ export function WardrobeScreen() {
             aria-label=${[colourOf(v), styleOf(v)].filter(Boolean).join(', ') || nameOf(v)} aria-pressed=${v.id === it.id}
             onClick=${e => { e.stopPropagation(); setColour(c => ({...c, [f.key]: v.id})); showFamily(f, v); }}></button>`)}
         </span>` : null;
-        return html`<${Row} key=${f.key} leading=${picOf(it)} label=${f.name}
-          sub=${[charLabel(it), variant, sentence(it.cat), f.variants.length > 1 ? `${num(f.variants.length)} ${T('colours')}` : ''].filter(Boolean).join(' \u00b7 ')}
+        return html`<${Row} key=${f.key} id=${f.key} leading=${picOf(it)} label=${f.name}
+          sub=${[variant, sentence(it.cat), f.variants.length > 1 ? `${num(f.variants.length)} ${T('colours')}` : ''].filter(Boolean).join(' \u00b7 ')}
           desc=${describe(it)} tag=${tagOf(it)}
           onActivate=${() => modelDetail(f, it)} onClick=${() => showFamily(f, it)}>
           ${pics}
