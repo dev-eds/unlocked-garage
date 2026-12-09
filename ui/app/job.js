@@ -36,6 +36,9 @@ export function JobPanel({compact}) {
   const done = job.progress?.files;
   const pct = total ? Math.min(100, Math.round((done / total) * 100)) : null;
   const err = job.error;
+  const errText = e => e.code === 'xbox_keys_missing'
+    ? T('The key file is not set up yet. Add it on the Connect tab.')
+    : (e.detail || e.code || T('Error'));
   return html`<${Group} title=${T('PROGRESS')}>
     <${Row} label=${stageText(job) || T('Working')} sub=${job.hint || ''}
       tag=${job.status === 'error' ? 'danger' : running ? 'caution' : job.status === 'done' ? 'tested' : null}
@@ -44,7 +47,7 @@ export function JobPanel({compact}) {
       ${running ? html`<${Button} variant="small" onClick=${s.cancel}>${T('Cancel')}<//>` : null}
     <//>
     ${pct != null ? html`<div className="sg-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${pct}><span style=${{width: pct + '%'}}></span></div>` : null}
-    ${err ? html`<${Row} label=${T('What went wrong')} desc=${err.detail || err.code} tag="danger" value=${err.code || T('Error')} />` : null}
+    ${err ? html`<${Row} label=${T('What went wrong')} desc=${errText(err)} tag="danger" value=${err.code || T('Error')} />` : null}
     ${!compact && job.log?.length ? job.log.slice(-5).map((line, i) => html`<${Row} key=${i} label=${line.label || line.what || T('Step')} value=${line.to != null ? String(line.to) : ''} desc=${line.from != null ? T('Was') + ' ' + line.from : ''} />`) : null}
   <//>`;
 }

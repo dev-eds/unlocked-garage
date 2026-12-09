@@ -99,7 +99,11 @@ export function AppProvider({children}) {
       if (job.id !== lastJob.current.id || job.status !== lastJob.current.status) {
         lastJob.current = {id: job.id, status: job.status};
         if (job.status === 'error' && job.error) {
-          toast((job.error.detail || job.error.code || 'The task failed.') + '', 'bad');
+          if (job.error.code === 'xbox_keys_missing') {
+            toast('The key file is not set up yet. Add it on the Connect tab.', 'bad');
+          } else {
+            toast((job.error.detail || job.error.code || 'The task failed.') + '', 'bad');
+          }
         }
       }
     } catch {
