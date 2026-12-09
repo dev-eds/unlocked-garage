@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from './../html.js';
 import { html } from './../html.js';
 import { useStore, useResource } from './../store.js';
 import { Button, Group, Loading, Row, Section, Select, TextField, Toggle } from './../components.js';
-import { View3D } from './../view3d.js';
 import { T, num, sentence } from './../lib.js';
 
 const CATS = [
@@ -82,7 +81,6 @@ export function WardrobeScreen() {
   const [q, setQ] = useState('');
   const [include, setInclude] = useState(false);
   const [limit, setLimit] = useState(80);
-  const [view3d, setView3d] = useState(null);          // {who, item} while the 3D lightbox is open
   const [colour, setColour] = useState({});            // family key -> the variant (colour) shown and added
   const char = items.data?.characters?.find(x => x.key === who);
   const have = useMemo(() => new Set(char?.have || []), [char]);
@@ -127,7 +125,12 @@ export function WardrobeScreen() {
     const g = names.get(it.id);
     return (g?.readable || '').match(/, (style\s.*)$/i)?.[1] || g?.label || it.k || '';
   };
-  const has3d = it => !!thumbs.manifest?.garments_by_item?.[`${who}:${it.id}`]?.length;
+  const describe = it => (tagText(it) || T('Added the way research saves write it.')) + ' ' + T('Nothing is worn or fitted; do that in the game.');
+  // a garment (and its 3D model) as the page's detail, when a row or one of its colours is clicked; an item without a
+  // model says so in the pane
+  const modelDetail = (f, it) => ({title: f.name, text: describe(it), tag: tagOf(it),
+    ...(thumbs.base ? {model: {who, item: it, base: thumbs.base}} : {})});
+  const showFamily = (f, it) => { s.setRowActive(f.name); s.showDetail(modelDetail(f, it)); };
   // the game's garment without its colour and style: variants of one garment are one row with their colours
   const baseNameOf = it => {
     const g = names.get(it.id);
@@ -200,15 +203,14 @@ export function WardrobeScreen() {
             style=${{'--sw': swatchColour(colourOf(v) || variantOf(v))}}
             title=${[colourOf(v), styleOf(v)].filter(Boolean).join(', ') || nameOf(v)}
             aria-label=${[colourOf(v), styleOf(v)].filter(Boolean).join(', ') || nameOf(v)} aria-pressed=${v.id === it.id}
-            onClick=${e => { e.stopPropagation(); setColour(c => ({...c, [f.key]: v.id})); }}></button>`)}
+            onClick=${e => { e.stopPropagation(); setColour(c => ({...c, [f.key]: v.id})); showFamily(f, v); }}></button>`)}
         </span>` : null;
         return html`<${Row} key=${f.key} leading=${picOf(it)} label=${f.name}
           sub=${[variant, sentence(it.cat), f.variants.length > 1 ? `${num(f.variants.length)} ${T('colours')}` : ''].filter(Boolean).join(' \u00b7 ')}
-          desc=${(tagText(it) || T('Added the way research saves write it.')) + ' ' + T('Nothing is worn or fitted; do that in the game.')}
-          tag=${tagOf(it)}>
+          desc=${describe(it)} tag=${tagOf(it)}
+          onClick=${() => showFamily(f, it)}>
           ${pics}
-          ${has3d(it) ? html`<${Button} variant="small" onClick=${e => { e.stopPropagation(); setView3d({who, item: it}); }}>3D<//>` : null}
-          <${Button} variant="small" onClick=${() => s.setters.toggleItem(who, it.id)}>${pickedIds.has(it.id) ? T('Picked') : T('Add')}<//>
+          <${Button} variant="small" onClick=${e => { e.stopPropagation(); s.setters.toggleItem(who, it.id); }}>${pickedIds.has(it.id) ? T('Picked') : T('Add')}<//>
         <//>`;
       })}
       ${families.length > limit ? html`<${Row} label=${T('Show more')} value=${num(families.length - limit) + ' ' + T('more')}>
@@ -222,11 +224,5 @@ export function WardrobeScreen() {
         <${Button} variant="small" onClick=${() => s.setters.toggleItem(x.owner, x.item)}>${T('Drop')}<//>
       <//>`)}
     <//>` : null}
-    ${view3d ? html`<${View3D}
-      who=${view3d.who} item=${view3d.item}
-      title=${nameOf(view3d.item)}
-      sub=${[variantOf(view3d.item), sentence(view3d.item.cat)].filter(Boolean).join(' \u00b7 ')}
-      base=${thumbs.base}
-      onClose=${() => setView3d(null)} />` : null}
   <//>`;
 }

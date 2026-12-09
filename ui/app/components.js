@@ -4,6 +4,7 @@ import { createElement, Fragment, useEffect, useMemo, useRef, useState } from '.
 import { html } from './html.js';
 import { useStore } from './store.js';
 import { SECTION_META, STEPS, EDIT_TABS } from './meta.js';
+import { Detail3D } from './view3d.js';
 import { T, nf, riskText, riskTone, sentence } from './lib.js';
 
 const HEAD = s => T(sentence(String(s)));
@@ -254,6 +255,7 @@ function Detail() {
   const d = s.detail || {};
   return html`<aside className="sg-detail" aria-live="polite">
     <div className="sg-detail-inner">
+      ${d.model ? html`<${Detail3D} model=${d.model} />` : null}
       ${d.tag ? html`<${RiskTag} risk=${d.tag}/>` : null}
       <h2>${HEAD(d.title || '')}</h2>
       ${d.text ? html`<p>${T(d.text)}</p>` : null}
