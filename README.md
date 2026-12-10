@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>Edit your GTA VI story save. PS5 through Garlic SaveMgr on a jailbroken console. No pairing, no sign-in.</b>
+  <b>Download your GTA VI story save from your PS5 through Garlic SaveMgr on a jailbroken console, Edit and Save/Export as PS5 or XBOX format.</b>
 </p>
 
 <p align="center">
